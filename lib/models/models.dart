@@ -142,7 +142,7 @@ class Vitals {
       if (systolic != null && diastolic != null) 'BP $systolic/$diastolic',
       if (spo2 != null) 'SpO2 $spo2%',
     ];
-    return parts.join('  ·  ');
+    return parts.join(', ');
   }
 }
 

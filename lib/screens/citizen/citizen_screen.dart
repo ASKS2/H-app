@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../state/nexus_store.dart';
-import '../../theme.dart';
 import '../../widgets/common.dart';
 import 'matches_view.dart';
 import 'request_form.dart';
 import 'tracking_view.dart';
 
-/// Citizen flow: request form -> hospital matches -> live tracking.
+/// Citizen flow: request form, hospital matches, live tracking.
 class CitizenScreen extends StatelessWidget {
   const CitizenScreen({super.key});
 
@@ -23,6 +22,6 @@ class CitizenScreen extends StatelessWidget {
     } else {
       body = TrackingView(request: request);
     }
-    return RoleScaffold(title: 'Citizen', accent: NX.red, body: body);
+    return RoleScaffold(title: 'Citizen', body: body);
   }
 }
