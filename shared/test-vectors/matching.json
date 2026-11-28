@@ -1,0 +1,1160 @@
+{
+  "hospitals": [
+    {
+      "id": "aiims",
+      "name": "AIIMS Delhi",
+      "area": "Ansari Nagar",
+      "lat": 28.5672,
+      "lng": 77.21,
+      "specialties": [
+        "cardiac",
+        "stroke",
+        "trauma",
+        "burns",
+        "breathing",
+        "maternity"
+      ],
+      "capacity": 40,
+      "free_beds": 17
+    },
+    {
+      "id": "safdarjung",
+      "name": "Safdarjung Hospital",
+      "area": "Ansari Nagar West",
+      "lat": 28.5686,
+      "lng": 77.2067,
+      "specialties": [
+        "cardiac",
+        "trauma",
+        "burns",
+        "breathing",
+        "maternity"
+      ],
+      "capacity": 36,
+      "free_beds": 4
+    },
+    {
+      "id": "gangaram",
+      "name": "Sir Ganga Ram Hospital",
+      "area": "Rajinder Nagar",
+      "lat": 28.6384,
+      "lng": 77.1888,
+      "specialties": [
+        "cardiac",
+        "stroke",
+        "trauma",
+        "breathing",
+        "maternity"
+      ],
+      "capacity": 30,
+      "free_beds": 9
+    },
+    {
+      "id": "lnjp",
+      "name": "Lok Nayak Hospital",
+      "area": "Delhi Gate",
+      "lat": 28.6366,
+      "lng": 77.2394,
+      "specialties": [
+        "trauma",
+        "burns",
+        "breathing",
+        "maternity"
+      ],
+      "capacity": 34,
+      "free_beds": 0
+    },
+    {
+      "id": "rml",
+      "name": "Dr RML Hospital",
+      "area": "Baba Kharak Singh Marg",
+      "lat": 28.6258,
+      "lng": 77.2007,
+      "specialties": [
+        "cardiac",
+        "stroke",
+        "trauma",
+        "maternity"
+      ],
+      "capacity": 28,
+      "free_beds": 12
+    },
+    {
+      "id": "maxsaket",
+      "name": "Max Super Speciality Hospital",
+      "area": "Saket",
+      "lat": 28.5276,
+      "lng": 77.2119,
+      "specialties": [
+        "cardiac",
+        "stroke",
+        "trauma",
+        "breathing"
+      ],
+      "capacity": 26,
+      "free_beds": 2
+    },
+    {
+      "id": "escorts",
+      "name": "Fortis Escorts Heart Institute",
+      "area": "Okhla",
+      "lat": 28.5603,
+      "lng": 77.274,
+      "specialties": [
+        "cardiac",
+        "stroke"
+      ],
+      "capacity": 20,
+      "free_beds": 8
+    },
+    {
+      "id": "apollo",
+      "name": "Indraprastha Apollo Hospital",
+      "area": "Sarita Vihar",
+      "lat": 28.5411,
+      "lng": 77.2837,
+      "specialties": [
+        "cardiac",
+        "stroke",
+        "trauma",
+        "breathing",
+        "maternity"
+      ],
+      "capacity": 30,
+      "free_beds": 6
+    },
+    {
+      "id": "blk",
+      "name": "BLK-Max Super Speciality Hospital",
+      "area": "Pusa Road",
+      "lat": 28.6439,
+      "lng": 77.1795,
+      "specialties": [
+        "cardiac",
+        "stroke",
+        "breathing",
+        "maternity"
+      ],
+      "capacity": 24,
+      "free_beds": 10
+    },
+    {
+      "id": "gtb",
+      "name": "GTB Hospital",
+      "area": "Dilshad Garden",
+      "lat": 28.6838,
+      "lng": 77.3068,
+      "specialties": [
+        "trauma",
+        "burns",
+        "breathing"
+      ],
+      "capacity": 28,
+      "free_beds": 3
+    },
+    {
+      "id": "medanta",
+      "name": "Medanta - The Medicity",
+      "area": "Gurugram",
+      "lat": 28.4396,
+      "lng": 77.0427,
+      "specialties": [
+        "cardiac",
+        "stroke",
+        "trauma"
+      ],
+      "capacity": 26,
+      "free_beds": 15
+    }
+  ],
+  "cases": [
+    {
+      "request": {
+        "condition": "cardiac",
+        "severity": "critical",
+        "lat": 28.6315,
+        "lng": 77.2167
+      },
+      "expected": [
+        {
+          "hospital_id": "rml",
+          "score": 0.958053971748982,
+          "suitable": true,
+          "eta_seconds": 283.1356906943716
+        },
+        {
+          "hospital_id": "gangaram",
+          "score": 0.9295912013252619,
+          "suitable": true,
+          "eta_seconds": 475.2593910544833
+        },
+        {
+          "hospital_id": "blk",
+          "score": 0.903345323211175,
+          "suitable": true,
+          "eta_seconds": 652.4190683245687
+        },
+        {
+          "hospital_id": "aiims",
+          "score": 0.8213054412645231,
+          "suitable": true,
+          "eta_seconds": 1206.188271464469
+        },
+        {
+          "hospital_id": "escorts",
+          "score": 0.7587242420679401,
+          "suitable": true,
+          "eta_seconds": 1628.611366041404
+        },
+        {
+          "hospital_id": "safdarjung",
+          "score": 0.6742354606073626,
+          "suitable": true,
+          "eta_seconds": 1186.4106409003025
+        },
+        {
+          "hospital_id": "apollo",
+          "score": 0.6265000425135736,
+          "suitable": true,
+          "eta_seconds": 2014.8747130333784
+        },
+        {
+          "hospital_id": "medanta",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 4583.166381125399
+        },
+        {
+          "hospital_id": "maxsaket",
+          "score": 0.48721832978002455,
+          "suitable": true,
+          "eta_seconds": 1942.5262739848342
+        },
+        {
+          "hospital_id": "lnjp",
+          "score": 0.3430828478158204,
+          "suitable": false,
+          "eta_seconds": 384.1907772432125
+        },
+        {
+          "hospital_id": "gtb",
+          "score": 0.2501512487250741,
+          "suitable": false,
+          "eta_seconds": 1770.8540711057497
+        }
+      ]
+    },
+    {
+      "request": {
+        "condition": "stroke",
+        "severity": "critical",
+        "lat": 28.6315,
+        "lng": 77.2167
+      },
+      "expected": [
+        {
+          "hospital_id": "rml",
+          "score": 0.958053971748982,
+          "suitable": true,
+          "eta_seconds": 283.1356906943716
+        },
+        {
+          "hospital_id": "gangaram",
+          "score": 0.9295912013252619,
+          "suitable": true,
+          "eta_seconds": 475.2593910544833
+        },
+        {
+          "hospital_id": "blk",
+          "score": 0.903345323211175,
+          "suitable": true,
+          "eta_seconds": 652.4190683245687
+        },
+        {
+          "hospital_id": "aiims",
+          "score": 0.8213054412645231,
+          "suitable": true,
+          "eta_seconds": 1206.188271464469
+        },
+        {
+          "hospital_id": "escorts",
+          "score": 0.7587242420679401,
+          "suitable": true,
+          "eta_seconds": 1628.611366041404
+        },
+        {
+          "hospital_id": "apollo",
+          "score": 0.6265000425135736,
+          "suitable": true,
+          "eta_seconds": 2014.8747130333784
+        },
+        {
+          "hospital_id": "medanta",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 4583.166381125399
+        },
+        {
+          "hospital_id": "maxsaket",
+          "score": 0.48721832978002455,
+          "suitable": true,
+          "eta_seconds": 1942.5262739848342
+        },
+        {
+          "hospital_id": "safdarjung",
+          "score": 0.37423546060736257,
+          "suitable": false,
+          "eta_seconds": 1186.4106409003025
+        },
+        {
+          "hospital_id": "lnjp",
+          "score": 0.3430828478158204,
+          "suitable": false,
+          "eta_seconds": 384.1907772432125
+        },
+        {
+          "hospital_id": "gtb",
+          "score": 0.2501512487250741,
+          "suitable": false,
+          "eta_seconds": 1770.8540711057497
+        }
+      ]
+    },
+    {
+      "request": {
+        "condition": "trauma",
+        "severity": "critical",
+        "lat": 28.6315,
+        "lng": 77.2167
+      },
+      "expected": [
+        {
+          "hospital_id": "rml",
+          "score": 0.958053971748982,
+          "suitable": true,
+          "eta_seconds": 283.1356906943716
+        },
+        {
+          "hospital_id": "gangaram",
+          "score": 0.9295912013252619,
+          "suitable": true,
+          "eta_seconds": 475.2593910544833
+        },
+        {
+          "hospital_id": "aiims",
+          "score": 0.8213054412645231,
+          "suitable": true,
+          "eta_seconds": 1206.188271464469
+        },
+        {
+          "hospital_id": "safdarjung",
+          "score": 0.6742354606073626,
+          "suitable": true,
+          "eta_seconds": 1186.4106409003025
+        },
+        {
+          "hospital_id": "apollo",
+          "score": 0.6265000425135736,
+          "suitable": true,
+          "eta_seconds": 2014.8747130333784
+        },
+        {
+          "hospital_id": "medanta",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 4583.166381125399
+        },
+        {
+          "hospital_id": "gtb",
+          "score": 0.5501512487250741,
+          "suitable": true,
+          "eta_seconds": 1770.8540711057497
+        },
+        {
+          "hospital_id": "maxsaket",
+          "score": 0.48721832978002455,
+          "suitable": true,
+          "eta_seconds": 1942.5262739848342
+        },
+        {
+          "hospital_id": "lnjp",
+          "score": 0.6430828478158204,
+          "suitable": false,
+          "eta_seconds": 384.1907772432125
+        },
+        {
+          "hospital_id": "blk",
+          "score": 0.603345323211175,
+          "suitable": false,
+          "eta_seconds": 652.4190683245687
+        },
+        {
+          "hospital_id": "escorts",
+          "score": 0.45872424206794016,
+          "suitable": false,
+          "eta_seconds": 1628.611366041404
+        }
+      ]
+    },
+    {
+      "request": {
+        "condition": "burns",
+        "severity": "critical",
+        "lat": 28.6315,
+        "lng": 77.2167
+      },
+      "expected": [
+        {
+          "hospital_id": "aiims",
+          "score": 0.8213054412645231,
+          "suitable": true,
+          "eta_seconds": 1206.188271464469
+        },
+        {
+          "hospital_id": "safdarjung",
+          "score": 0.6742354606073626,
+          "suitable": true,
+          "eta_seconds": 1186.4106409003025
+        },
+        {
+          "hospital_id": "gtb",
+          "score": 0.5501512487250741,
+          "suitable": true,
+          "eta_seconds": 1770.8540711057497
+        },
+        {
+          "hospital_id": "rml",
+          "score": 0.658053971748982,
+          "suitable": false,
+          "eta_seconds": 283.1356906943716
+        },
+        {
+          "hospital_id": "lnjp",
+          "score": 0.6430828478158204,
+          "suitable": false,
+          "eta_seconds": 384.1907772432125
+        },
+        {
+          "hospital_id": "gangaram",
+          "score": 0.6295912013252618,
+          "suitable": false,
+          "eta_seconds": 475.2593910544833
+        },
+        {
+          "hospital_id": "blk",
+          "score": 0.603345323211175,
+          "suitable": false,
+          "eta_seconds": 652.4190683245687
+        },
+        {
+          "hospital_id": "escorts",
+          "score": 0.45872424206794016,
+          "suitable": false,
+          "eta_seconds": 1628.611366041404
+        },
+        {
+          "hospital_id": "apollo",
+          "score": 0.32650004251357356,
+          "suitable": false,
+          "eta_seconds": 2014.8747130333784
+        },
+        {
+          "hospital_id": "medanta",
+          "score": 0.3,
+          "suitable": false,
+          "eta_seconds": 4583.166381125399
+        },
+        {
+          "hospital_id": "maxsaket",
+          "score": 0.18721832978002456,
+          "suitable": false,
+          "eta_seconds": 1942.5262739848342
+        }
+      ]
+    },
+    {
+      "request": {
+        "condition": "breathing",
+        "severity": "critical",
+        "lat": 28.6315,
+        "lng": 77.2167
+      },
+      "expected": [
+        {
+          "hospital_id": "gangaram",
+          "score": 0.9295912013252619,
+          "suitable": true,
+          "eta_seconds": 475.2593910544833
+        },
+        {
+          "hospital_id": "blk",
+          "score": 0.903345323211175,
+          "suitable": true,
+          "eta_seconds": 652.4190683245687
+        },
+        {
+          "hospital_id": "aiims",
+          "score": 0.8213054412645231,
+          "suitable": true,
+          "eta_seconds": 1206.188271464469
+        },
+        {
+          "hospital_id": "safdarjung",
+          "score": 0.6742354606073626,
+          "suitable": true,
+          "eta_seconds": 1186.4106409003025
+        },
+        {
+          "hospital_id": "apollo",
+          "score": 0.6265000425135736,
+          "suitable": true,
+          "eta_seconds": 2014.8747130333784
+        },
+        {
+          "hospital_id": "gtb",
+          "score": 0.5501512487250741,
+          "suitable": true,
+          "eta_seconds": 1770.8540711057497
+        },
+        {
+          "hospital_id": "maxsaket",
+          "score": 0.48721832978002455,
+          "suitable": true,
+          "eta_seconds": 1942.5262739848342
+        },
+        {
+          "hospital_id": "rml",
+          "score": 0.658053971748982,
+          "suitable": false,
+          "eta_seconds": 283.1356906943716
+        },
+        {
+          "hospital_id": "lnjp",
+          "score": 0.6430828478158204,
+          "suitable": false,
+          "eta_seconds": 384.1907772432125
+        },
+        {
+          "hospital_id": "escorts",
+          "score": 0.45872424206794016,
+          "suitable": false,
+          "eta_seconds": 1628.611366041404
+        },
+        {
+          "hospital_id": "medanta",
+          "score": 0.3,
+          "suitable": false,
+          "eta_seconds": 4583.166381125399
+        }
+      ]
+    },
+    {
+      "request": {
+        "condition": "maternity",
+        "severity": "critical",
+        "lat": 28.6315,
+        "lng": 77.2167
+      },
+      "expected": [
+        {
+          "hospital_id": "rml",
+          "score": 0.958053971748982,
+          "suitable": true,
+          "eta_seconds": 283.1356906943716
+        },
+        {
+          "hospital_id": "gangaram",
+          "score": 0.9295912013252619,
+          "suitable": true,
+          "eta_seconds": 475.2593910544833
+        },
+        {
+          "hospital_id": "blk",
+          "score": 0.903345323211175,
+          "suitable": true,
+          "eta_seconds": 652.4190683245687
+        },
+        {
+          "hospital_id": "aiims",
+          "score": 0.8213054412645231,
+          "suitable": true,
+          "eta_seconds": 1206.188271464469
+        },
+        {
+          "hospital_id": "safdarjung",
+          "score": 0.6742354606073626,
+          "suitable": true,
+          "eta_seconds": 1186.4106409003025
+        },
+        {
+          "hospital_id": "apollo",
+          "score": 0.6265000425135736,
+          "suitable": true,
+          "eta_seconds": 2014.8747130333784
+        },
+        {
+          "hospital_id": "lnjp",
+          "score": 0.6430828478158204,
+          "suitable": false,
+          "eta_seconds": 384.1907772432125
+        },
+        {
+          "hospital_id": "escorts",
+          "score": 0.45872424206794016,
+          "suitable": false,
+          "eta_seconds": 1628.611366041404
+        },
+        {
+          "hospital_id": "medanta",
+          "score": 0.3,
+          "suitable": false,
+          "eta_seconds": 4583.166381125399
+        },
+        {
+          "hospital_id": "gtb",
+          "score": 0.2501512487250741,
+          "suitable": false,
+          "eta_seconds": 1770.8540711057497
+        },
+        {
+          "hospital_id": "maxsaket",
+          "score": 0.18721832978002456,
+          "suitable": false,
+          "eta_seconds": 1942.5262739848342
+        }
+      ]
+    },
+    {
+      "request": {
+        "condition": "other",
+        "severity": "critical",
+        "lat": 28.6315,
+        "lng": 77.2167
+      },
+      "expected": [
+        {
+          "hospital_id": "rml",
+          "score": 0.958053971748982,
+          "suitable": true,
+          "eta_seconds": 283.1356906943716
+        },
+        {
+          "hospital_id": "gangaram",
+          "score": 0.9295912013252619,
+          "suitable": true,
+          "eta_seconds": 475.2593910544833
+        },
+        {
+          "hospital_id": "blk",
+          "score": 0.903345323211175,
+          "suitable": true,
+          "eta_seconds": 652.4190683245687
+        },
+        {
+          "hospital_id": "aiims",
+          "score": 0.8213054412645231,
+          "suitable": true,
+          "eta_seconds": 1206.188271464469
+        },
+        {
+          "hospital_id": "escorts",
+          "score": 0.7587242420679401,
+          "suitable": true,
+          "eta_seconds": 1628.611366041404
+        },
+        {
+          "hospital_id": "safdarjung",
+          "score": 0.6742354606073626,
+          "suitable": true,
+          "eta_seconds": 1186.4106409003025
+        },
+        {
+          "hospital_id": "apollo",
+          "score": 0.6265000425135736,
+          "suitable": true,
+          "eta_seconds": 2014.8747130333784
+        },
+        {
+          "hospital_id": "medanta",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 4583.166381125399
+        },
+        {
+          "hospital_id": "gtb",
+          "score": 0.5501512487250741,
+          "suitable": true,
+          "eta_seconds": 1770.8540711057497
+        },
+        {
+          "hospital_id": "maxsaket",
+          "score": 0.48721832978002455,
+          "suitable": true,
+          "eta_seconds": 1942.5262739848342
+        },
+        {
+          "hospital_id": "lnjp",
+          "score": 0.6430828478158204,
+          "suitable": false,
+          "eta_seconds": 384.1907772432125
+        }
+      ]
+    },
+    {
+      "request": {
+        "condition": "cardiac",
+        "severity": "serious",
+        "lat": 28.4595,
+        "lng": 77.0266
+      },
+      "expected": [
+        {
+          "hospital_id": "medanta",
+          "score": 0.9324139284200603,
+          "suitable": true,
+          "eta_seconds": 456.2059831645936
+        },
+        {
+          "hospital_id": "aiims",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 3620.890639152217
+        },
+        {
+          "hospital_id": "gangaram",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 4272.346434126741
+        },
+        {
+          "hospital_id": "rml",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 4220.623518141807
+        },
+        {
+          "hospital_id": "escorts",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 4476.481915915324
+        },
+        {
+          "hospital_id": "blk",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 4261.55426885944
+        },
+        {
+          "hospital_id": "apollo",
+          "score": 0.5249999999999999,
+          "suitable": true,
+          "eta_seconds": 4487.614497509811
+        },
+        {
+          "hospital_id": "safdarjung",
+          "score": 0.44999999999999996,
+          "suitable": true,
+          "eta_seconds": 3590.7430752081505
+        },
+        {
+          "hospital_id": "maxsaket",
+          "score": 0.375,
+          "suitable": true,
+          "eta_seconds": 3297.523591853552
+        },
+        {
+          "hospital_id": "gtb",
+          "score": 0.11249999999999999,
+          "suitable": false,
+          "eta_seconds": 6219.995796547337
+        },
+        {
+          "hospital_id": "lnjp",
+          "score": 0.0,
+          "suitable": false,
+          "eta_seconds": 4810.286168963275
+        }
+      ]
+    },
+    {
+      "request": {
+        "condition": "burns",
+        "severity": "critical",
+        "lat": 28.685,
+        "lng": 77.3
+      },
+      "expected": [
+        {
+          "hospital_id": "gtb",
+          "score": 0.7956597064822057,
+          "suitable": true,
+          "eta_seconds": 113.6719812451121
+        },
+        {
+          "hospital_id": "aiims",
+          "score": 0.6074643364958314,
+          "suitable": true,
+          "eta_seconds": 2649.6157286531375
+        },
+        {
+          "hospital_id": "safdarjung",
+          "score": 0.4561195260286949,
+          "suitable": true,
+          "eta_seconds": 2658.693199306309
+        },
+        {
+          "hospital_id": "lnjp",
+          "score": 0.5010053298052656,
+          "suitable": false,
+          "eta_seconds": 1343.2140238144575
+        },
+        {
+          "hospital_id": "rml",
+          "score": 0.4084551502455652,
+          "suitable": false,
+          "eta_seconds": 1967.9277358424345
+        },
+        {
+          "hospital_id": "gangaram",
+          "score": 0.40074556087372865,
+          "suitable": false,
+          "eta_seconds": 2019.9674641023316
+        },
+        {
+          "hospital_id": "blk",
+          "score": 0.3860548158932345,
+          "suitable": false,
+          "eta_seconds": 2119.1299927206674
+        },
+        {
+          "hospital_id": "escorts",
+          "score": 0.349158125517361,
+          "suitable": false,
+          "eta_seconds": 2368.1826527578132
+        },
+        {
+          "hospital_id": "medanta",
+          "score": 0.3,
+          "suitable": false,
+          "eta_seconds": 6231.945336004224
+        },
+        {
+          "hospital_id": "apollo",
+          "score": 0.22499999999999998,
+          "suitable": false,
+          "eta_seconds": 2701.4174344560283
+        },
+        {
+          "hospital_id": "maxsaket",
+          "score": 0.075,
+          "suitable": false,
+          "eta_seconds": 3276.174124007574
+        }
+      ]
+    },
+    {
+      "request": {
+        "condition": "trauma",
+        "severity": "stable",
+        "lat": 28.5245,
+        "lng": 77.2066
+      },
+      "expected": [
+        {
+          "hospital_id": "aiims",
+          "score": 0.8815382522432793,
+          "suitable": true,
+          "eta_seconds": 799.6167973578642
+        },
+        {
+          "hospital_id": "maxsaket",
+          "score": 0.7595182794408151,
+          "suitable": true,
+          "eta_seconds": 104.5016137744979
+        },
+        {
+          "hospital_id": "apollo",
+          "score": 0.7319928658272663,
+          "suitable": true,
+          "eta_seconds": 1302.7981556659522
+        },
+        {
+          "hospital_id": "safdarjung",
+          "score": 0.7279522063925663,
+          "suitable": true,
+          "eta_seconds": 823.8226068501774
+        },
+        {
+          "hospital_id": "rml",
+          "score": 0.7192839303963694,
+          "suitable": true,
+          "eta_seconds": 1894.833469824506
+        },
+        {
+          "hospital_id": "gangaram",
+          "score": 0.6818252650777541,
+          "suitable": true,
+          "eta_seconds": 2147.6794607251595
+        },
+        {
+          "hospital_id": "medanta",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 3123.7672192772784
+        },
+        {
+          "hospital_id": "gtb",
+          "score": 0.4125,
+          "suitable": true,
+          "eta_seconds": 3399.4482673438306
+        },
+        {
+          "hospital_id": "escorts",
+          "score": 0.5085149162448774,
+          "suitable": false,
+          "eta_seconds": 1292.5243153470772
+        },
+        {
+          "hospital_id": "lnjp",
+          "score": 0.3796840452051079,
+          "suitable": false,
+          "eta_seconds": 2162.132694865522
+        },
+        {
+          "hospital_id": "blk",
+          "score": 0.36305931905666133,
+          "suitable": false,
+          "eta_seconds": 2274.349596367536
+        }
+      ]
+    },
+    {
+      "request": {
+        "condition": "maternity",
+        "severity": "serious",
+        "lat": 28.55,
+        "lng": 77.25
+      },
+      "expected": [
+        {
+          "hospital_id": "aiims",
+          "score": 0.8917416409171852,
+          "suitable": true,
+          "eta_seconds": 730.7439238089996
+        },
+        {
+          "hospital_id": "apollo",
+          "score": 0.8394497531026023,
+          "suitable": true,
+          "eta_seconds": 577.4641665574349
+        },
+        {
+          "hospital_id": "rml",
+          "score": 0.7584220713246106,
+          "suitable": true,
+          "eta_seconds": 1630.6510185588786
+        },
+        {
+          "hospital_id": "safdarjung",
+          "score": 0.7328340664339604,
+          "suitable": true,
+          "eta_seconds": 790.8700515707668
+        },
+        {
+          "hospital_id": "gangaram",
+          "score": 0.7136980668311058,
+          "suitable": true,
+          "eta_seconds": 1932.5380488900357
+        },
+        {
+          "hospital_id": "blk",
+          "score": 0.6887462448604966,
+          "suitable": true,
+          "eta_seconds": 2100.9628471916476
+        },
+        {
+          "hospital_id": "escorts",
+          "score": 0.6350675849708474,
+          "suitable": false,
+          "eta_seconds": 438.2938014467804
+        },
+        {
+          "hospital_id": "lnjp",
+          "score": 0.4589527546633991,
+          "suitable": false,
+          "eta_seconds": 1627.0689060220564
+        },
+        {
+          "hospital_id": "maxsaket",
+          "score": 0.3635393638240176,
+          "suitable": false,
+          "eta_seconds": 752.3592941878816
+        },
+        {
+          "hospital_id": "medanta",
+          "score": 0.3,
+          "suitable": false,
+          "eta_seconds": 3979.5041181335387
+        },
+        {
+          "hospital_id": "gtb",
+          "score": 0.11732982043617887,
+          "suitable": false,
+          "eta_seconds": 2667.3987120557927
+        }
+      ]
+    },
+    {
+      "request": {
+        "condition": "stroke",
+        "severity": "critical",
+        "lat": 28.66,
+        "lng": 77.15
+      },
+      "expected": [
+        {
+          "hospital_id": "blk",
+          "score": 0.9156300792494474,
+          "suitable": true,
+          "eta_seconds": 569.49696506623
+        },
+        {
+          "hospital_id": "gangaram",
+          "score": 0.8884052611204234,
+          "suitable": true,
+          "eta_seconds": 753.2644874371417
+        },
+        {
+          "hospital_id": "rml",
+          "score": 0.8446859022715105,
+          "suitable": true,
+          "eta_seconds": 1048.370159667304
+        },
+        {
+          "hospital_id": "aiims",
+          "score": 0.7046888847236297,
+          "suitable": true,
+          "eta_seconds": 1993.3500281154993
+        },
+        {
+          "hospital_id": "escorts",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 2757.5748880363476
+        },
+        {
+          "hospital_id": "medanta",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 4477.915105135468
+        },
+        {
+          "hospital_id": "apollo",
+          "score": 0.5249999999999999,
+          "suitable": true,
+          "eta_seconds": 3121.228382003207
+        },
+        {
+          "hospital_id": "maxsaket",
+          "score": 0.3789090877759086,
+          "suitable": true,
+          "eta_seconds": 2673.6136575126175
+        },
+        {
+          "hospital_id": "safdarjung",
+          "score": 0.261972009526819,
+          "suitable": false,
+          "eta_seconds": 1944.1889356939719
+        },
+        {
+          "hospital_id": "lnjp",
+          "score": 0.17342092478790283,
+          "suitable": false,
+          "eta_seconds": 1529.4087576816557
+        },
+        {
+          "hospital_id": "gtb",
+          "score": 0.12610762217026447,
+          "suitable": false,
+          "eta_seconds": 2608.1485503507147
+        }
+      ]
+    },
+    {
+      "request": {
+        "condition": "other",
+        "severity": "stable",
+        "lat": 28.7041,
+        "lng": 77.1025
+      },
+      "expected": [
+        {
+          "hospital_id": "blk",
+          "score": 0.7495741481775204,
+          "suitable": true,
+          "eta_seconds": 1690.3744998017366
+        },
+        {
+          "hospital_id": "gangaram",
+          "score": 0.7225602053855177,
+          "suitable": true,
+          "eta_seconds": 1872.7186136477555
+        },
+        {
+          "hospital_id": "rml",
+          "score": 0.6777864366792328,
+          "suitable": true,
+          "eta_seconds": 2174.941552415179
+        },
+        {
+          "hospital_id": "aiims",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 3105.936954674902
+        },
+        {
+          "hospital_id": "escorts",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 3888.875298396063
+        },
+        {
+          "hospital_id": "medanta",
+          "score": 0.6,
+          "suitable": true,
+          "eta_seconds": 5037.512992967021
+        },
+        {
+          "hospital_id": "apollo",
+          "score": 0.5249999999999999,
+          "suitable": true,
+          "eta_seconds": 4254.450198340372
+        },
+        {
+          "hospital_id": "safdarjung",
+          "score": 0.44999999999999996,
+          "suitable": true,
+          "eta_seconds": 3053.836958588072
+        },
+        {
+          "hospital_id": "gtb",
+          "score": 0.4125,
+          "suitable": true,
+          "eta_seconds": 3369.2104054735896
+        },
+        {
+          "hospital_id": "maxsaket",
+          "score": 0.375,
+          "suitable": true,
+          "eta_seconds": 3753.6363604106914
+        },
+        {
+          "hospital_id": "lnjp",
+          "score": 0.31868526257850105,
+          "suitable": false,
+          "eta_seconds": 2573.874477595118
+        }
+      ]
+    }
+  ]
+}
