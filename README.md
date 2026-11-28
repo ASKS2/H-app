@@ -5,7 +5,9 @@
 
 Nexus is an Android app that coordinates an emergency end to end, from the first request to the hospital handoff. It was designed for the HD-02 hackathon; the pitch deck is in [`docs/Nexus_HD-02_Pitch.pdf`](docs/Nexus_HD-02_Pitch.pdf).
 
-> **Status:** design phase. The app is not built yet. Everything below describes what is being built.
+> **Status:** the Flutter app is built (all three roles, simulated Delhi data) and its unit and widget tests pass. An Android APK build and a run on a real device are still to be done.
+>
+> **Working in a team?** Read [RULES.md](RULES.md) first. Never push to `main`; use branches and pull requests.
 
 ## The problem
 
@@ -67,11 +69,13 @@ Requires Flutter 3.44+ and the Android SDK.
 ```powershell
 flutter doctor --android-licenses   # one time
 flutter pub get
+flutter analyze
+flutter test
 flutter run                         # on an emulator or connected phone
 flutter build apk --release         # builds build/app/outputs/flutter-apk/app-release.apk
 ```
 
-These commands will work once the Flutter project is scaffolded.
+The map needs internet for OpenStreetMap tiles. Without it the map falls back to a plain grid and everything else still works. GPS is optional: if you are outside Delhi (or deny permission), tap the map to place the patient pin.
 
 ## Disclaimer
 
