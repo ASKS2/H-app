@@ -8,6 +8,8 @@ Nexus is an Android app that coordinates an emergency end to end, from the first
 > **Status:** the Flutter app is built (all three roles, simulated Delhi data) and its unit and widget tests pass. An Android APK build and a run on a real device are still to be done.
 >
 > **Working in a team?** Read [RULES.md](RULES.md) first. Never push to `main`; use branches and pull requests.
+>
+> **New here?** [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) has every decision made so far, how the app works, and what is still open.
 
 ## The problem
 

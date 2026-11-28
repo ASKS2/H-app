@@ -12,6 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
+          # Pinned to the version the team develops on. Unpinned "stable" moved
+          # to 3.50, which deprecates package:flutter/material.dart and makes
+          # `flutter analyze` fail. Bump this together with the migration.
+          flutter-version: 3.44.4
           channel: stable
           cache: true
       - run: flutter pub get
