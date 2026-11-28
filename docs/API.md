@@ -1,8 +1,8 @@
 # Nexus API contract (v1)
 
-The contract between the Rust server (`server/`), the Flutter app (`lib/`) and the Python tools (`tools/`). It is the single source of truth: if code and this file disagree, fix one of them in the same pull request.
+The contract between the Rust server (`server/`), the Flutter app (`lib/`) and the Python tools (`tools/`). It is the single source of truth: if code and this file disagree, fix one of them in the same commit.
 
-Status: draft for the first implementation. Change it by pull request and tell the team, since three codebases depend on it.
+Status: first implementation is on `main`. Tell your teammate before changing it, since three codebases depend on it.
 
 ## Principles
 

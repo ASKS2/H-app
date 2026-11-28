@@ -2,11 +2,11 @@
 
 Read [RULES.md](RULES.md) before doing anything and follow it. In short:
 
-- Never commit or push to `main`. Use a branch named `<owner>/<topic>` and open a pull request.
-- `git pull` before starting, `git pull origin main` before pushing. Never force-push.
-- Run `flutter analyze` and `flutter test` before pushing. Both must pass.
+- Everyone works straight on `main`: no branches, no pull requests.
+- `git pull` before starting and again before pushing. Never force-push.
+- Run the checks for what you touched before pushing: `flutter analyze` and `flutter test` (app), `cargo fmt`, `cargo clippy` and `cargo test` (`server/`), `pytest` (`tools/`).
 
-Then read [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md). It records every decision made so far, how the app works, what is done and what is still open. Update it in the same pull request whenever a decision or the status changes.
+Then read [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md). It records every decision made so far, how the app works, what is done and what is still open. Update it in the same commit whenever a decision or the status changes.
 
 ## UI rules
 
@@ -20,4 +20,4 @@ Nexus is a Flutter Android app (hackathon prototype) for emergency response and 
 - Hospital score: ETA 40%, specialty 30%, free beds 30% (`lib/services/matching.dart`).
 - Status flow: Requested, Dispatched, En route, Arrived, Handed over.
 - Keep widget tests free of network: use `NexusStore(useMapTiles: false, autoStart: false)`.
-- A Rust server (`server/`) and Python tools (`tools/`) are being built against the contract in [docs/API.md](docs/API.md). That file is the source of truth for the app, the server and the tools: change it by pull request and keep all three in step.
+- A Rust server (`server/`) and Python tools (`tools/`) are built against the contract in [docs/API.md](docs/API.md). That file is the source of truth for the app, the server and the tools: tell your teammate before changing it and keep all three in step.
