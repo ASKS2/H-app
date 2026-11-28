@@ -102,14 +102,14 @@ impl Db {
         for r in &c.persist_requests {
             tx.execute(
                 "INSERT INTO requests (id, seq, patient_name, age, condition, severity, notes, lat, lng, status,
-                                       hospital_id, ambulance_id, waiting_for_unit, scene_dwell, created_at)
+                                       hospital_id, ambulance_id, waiting_for_unit, scene_dwell_s, created_at)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
                  ON CONFLICT(id) DO UPDATE SET
                      status = excluded.status,
                      hospital_id = excluded.hospital_id,
                      ambulance_id = excluded.ambulance_id,
                      waiting_for_unit = excluded.waiting_for_unit,
-                     scene_dwell = excluded.scene_dwell",
+                     scene_dwell_s = excluded.scene_dwell_s",
                 params![
                     r.id,
                     r.seq,
@@ -238,7 +238,7 @@ impl Db {
         {
             let mut stmt = self.conn.prepare(
                 "SELECT id, seq, patient_name, age, condition, severity, notes, lat, lng, status,
-                        hospital_id, ambulance_id, waiting_for_unit, scene_dwell, created_at
+                        hospital_id, ambulance_id, waiting_for_unit, scene_dwell_s, created_at
                  FROM requests ORDER BY seq",
             )?;
             let rows = stmt.query_map([], |r| {
