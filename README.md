@@ -47,6 +47,12 @@ A role picker switches between the three views, so the full demo runs on a singl
 - **Ambulance crew:** sees the job and patient brief, advances the status, adds vitals.
 - **Hospital:** sees incoming patients and ETAs, adjusts free beds, marks handover.
 
+## Design
+
+Dark and light themes that follow the phone setting, IBM Plex Sans and Mono, a 4px spacing grid, and colour only where it means something (red patient, teal ambulance, blue hospital). The rules and the reasoning are in [docs/superpowers/specs/2026-11-28-nexus-ui-redesign-design.md](docs/superpowers/specs/2026-11-28-nexus-ui-redesign-design.md). Fonts are bundled under the SIL Open Font License.
+
+To render the screens to PNG without a device: `$env:SHOTS_DIR = "build/shots"; flutter test tool/screenshots_test.dart`.
+
 ## Tech
 
 - Flutter (Android first)
