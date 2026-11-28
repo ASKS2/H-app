@@ -80,8 +80,7 @@ class _RequestFormState extends State<RequestForm> {
   }
 
   void _submit() {
-    final store = NexusScope.read(context);
-    store.createRequest(
+    NexusScope.read(context).createRequest(
       patientName: _name.text,
       age: int.tryParse(_age.text.trim()),
       condition: _condition,
@@ -93,49 +92,49 @@ class _RequestFormState extends State<RequestForm> {
 
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final c = context.nx;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+      padding: const EdgeInsets.fromLTRB(Sp.d, Sp.a, Sp.d, Sp.f),
       children: [
-        const Text('Report an emergency', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
-        const Text('Nexus will find the best hospital and the nearest ambulance.',
-            style: TextStyle(color: NX.muted)),
-        const SectionTitle('What is the emergency?'),
+        Text('Report an emergency', style: t.headlineMedium),
+        const SizedBox(height: Sp.b),
+        Text('Nexus finds the best hospital and the nearest ambulance.', style: t.bodySmall),
+        const SectionLabel('Emergency type'),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: Sp.b,
+          runSpacing: Sp.b,
           children: [
-            for (final c in Condition.values)
-              ChoiceChip(
-                key: Key('condition-${c.name}'),
-                avatar: Icon(c.icon, size: 16, color: _condition == c ? Colors.white : NX.muted),
-                label: Text(c.label),
-                selected: _condition == c,
-                selectedColor: NX.red,
-                onSelected: (_) => setState(() => _condition = c),
+            for (final cond in Condition.values)
+              _Choice(
+                key: Key('condition-${cond.name}'),
+                icon: cond.icon,
+                label: cond.label,
+                selected: _condition == cond,
+                onTap: () => setState(() => _condition = cond),
               ),
           ],
         ),
-        const SectionTitle('How severe?'),
-        SegmentedButton<Severity>(
+        const SectionLabel('Severity'),
+        Row(
           key: const Key('severity'),
-          showSelectedIcon: false,
-          segments: [
-            for (final s in Severity.values)
-              ButtonSegment(value: s, label: Text(s.label)),
+          children: [
+            for (final s in Severity.values) ...[
+              Expanded(
+                child: _Choice(
+                  key: Key('severity-${s.name}'),
+                  dot: c.severity(s),
+                  label: s.label,
+                  selected: _severity == s,
+                  expand: true,
+                  onTap: () => setState(() => _severity = s),
+                ),
+              ),
+              if (s != Severity.values.last) const SizedBox(width: Sp.b),
+            ],
           ],
-          selected: {_severity},
-          style: ButtonStyle(
-            backgroundColor: WidgetStateProperty.resolveWith(
-              (states) => states.contains(WidgetState.selected) ? _severity.color : NX.surface2,
-            ),
-            foregroundColor: WidgetStateProperty.resolveWith(
-              (states) => states.contains(WidgetState.selected) ? Colors.white : NX.muted,
-            ),
-          ),
-          onSelectionChanged: (s) => setState(() => _severity = s.first),
         ),
-        const SectionTitle('Patient'),
+        const SectionLabel('Patient'),
         Row(
           children: [
             Expanded(
@@ -147,9 +146,8 @@ class _RequestFormState extends State<RequestForm> {
                 decoration: const InputDecoration(labelText: 'Name'),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: Sp.c),
             Expanded(
-              flex: 1,
               child: TextField(
                 key: const Key('patient-age'),
                 controller: _age,
@@ -159,28 +157,28 @@ class _RequestFormState extends State<RequestForm> {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: Sp.c),
         TextField(
           key: const Key('patient-notes'),
           controller: _notes,
           maxLines: 2,
-          decoration: const InputDecoration(labelText: 'Notes (symptoms, allergies, medication)'),
+          decoration: const InputDecoration(labelText: 'Symptoms, allergies, medication'),
         ),
-        const SectionTitle('Where is the patient?'),
+        const SectionLabel('Location'),
         NexusMap(
           controller: _map,
           center: _location,
           zoom: 13,
-          height: 210,
+          height: 200,
           onTap: (p) => _setLocation(p),
-          markers: [pinMarker(_location, NX.red, Icons.person_pin_circle, label: 'Patient')],
+          markers: [pinMarker(_location, c.patient, Icons.person_pin_circle, label: 'Patient')],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: Sp.b),
         Text(
           'Pin at ${_location.latitude.toStringAsFixed(4)}, ${_location.longitude.toStringAsFixed(4)}. Tap the map to move it.',
-          style: const TextStyle(color: NX.muted, fontSize: 12),
+          style: t.bodySmall,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: Sp.c),
         Row(
           children: [
             Expanded(
@@ -189,28 +187,92 @@ class _RequestFormState extends State<RequestForm> {
                 onPressed: _locating ? null : _useGps,
                 icon: _locating
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.my_location),
+                    : const Icon(Icons.my_location, size: 18),
                 label: const Text('Use my GPS'),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: Sp.c),
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: () => _setLocation(demoPatientLocation, moveCamera: true),
-                icon: const Icon(Icons.restart_alt),
+                icon: const Icon(Icons.restart_alt, size: 18),
                 label: const Text('Demo spot'),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 22),
-        FilledButton.icon(
+        const SizedBox(height: Sp.e),
+        FilledButton(
           key: const Key('find-hospitals'),
           onPressed: _submit,
-          icon: const Icon(Icons.local_hospital),
-          label: const Text('Find hospitals'),
+          child: const Text('Find hospitals'),
         ),
       ],
+    );
+  }
+}
+
+/// A selectable option: flat, hairline border, stronger border when selected.
+class _Choice extends StatelessWidget {
+  const _Choice({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+    this.dot,
+    this.expand = false,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final IconData? icon;
+  final Color? dot;
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nx;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Rad.control),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: Sp.c),
+          decoration: BoxDecoration(
+            color: selected ? c.raised : Colors.transparent,
+            borderRadius: BorderRadius.circular(Rad.control),
+            border: Border.all(color: selected ? c.text : c.line, width: selected ? 1.5 : 1),
+          ),
+          child: Row(
+            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[Icon(icon, size: 18, color: selected ? c.text : c.textMuted), const SizedBox(width: Sp.b)],
+              if (dot != null) ...[
+                Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+                const SizedBox(width: Sp.b),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                        color: selected ? c.text : c.textSecondary,
+                      ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

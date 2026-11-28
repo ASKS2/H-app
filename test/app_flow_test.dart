@@ -55,7 +55,7 @@ void main() {
     await tapKey(tester, 'find-hospitals');
 
     // 2. Review ranked matches.
-    expect(find.text('Best hospitals for this emergency'.toUpperCase()), findsOneWidget);
+    expect(find.text('Best hospitals for this emergency'), findsOneWidget);
     expect(store.activeRequest, isNotNull);
     final topMatch = store.matchesFor(store.activeRequest!).first;
     expect(find.byKey(Key('match-${topMatch.hospital.id}')), findsOneWidget);

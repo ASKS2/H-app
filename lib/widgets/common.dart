@@ -1,89 +1,139 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../models/models.dart';
 import '../state/nexus_store.dart';
 import '../theme.dart';
 
-/// A rounded card on the dark surface.
-class Panel extends StatelessWidget {
-  const Panel({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(16),
-    this.borderColor,
-    this.color,
-  });
+/// A flat panel: surface fill, hairline border, no shadow.
+class Surface extends StatelessWidget {
+  const Surface({super.key, required this.child, this.padding = const EdgeInsets.all(Sp.d), this.color});
 
   final Widget child;
   final EdgeInsetsGeometry padding;
-  final Color? borderColor;
   final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final c = context.nx;
     return Container(
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: color ?? NX.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderColor ?? NX.border),
+        color: color ?? c.surface,
+        borderRadius: BorderRadius.circular(Rad.card),
+        border: Border.all(color: c.line),
       ),
       child: child,
     );
   }
 }
 
-/// Small coloured label.
-class Tag extends StatelessWidget {
-  const Tag(this.text, {super.key, this.color = NX.blue, this.icon});
-
-  final String text;
-  final Color color;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[Icon(icon, size: 13, color: color), const SizedBox(width: 4)],
-          Text(text, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
-        ],
-      ),
-    );
-  }
-}
-
-class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key});
+/// Group heading: sentence case, quiet, no tracking.
+class SectionLabel extends StatelessWidget {
+  const SectionLabel(this.text, {super.key});
 
   final String text;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 18, bottom: 8),
-        child: Text(
-          text.toUpperCase(),
-          style: const TextStyle(color: NX.muted, fontSize: 12, letterSpacing: 1.6, fontWeight: FontWeight.w700),
-        ),
+        padding: const EdgeInsets.only(top: Sp.e, bottom: Sp.b),
+        child: Text(text, style: Theme.of(context).textTheme.labelMedium),
       );
 }
 
-/// The shared page frame: back-to-role-picker, role title, simulation speed.
+/// A small coloured dot and a label, used for severity and live states.
+class DotLabel extends StatelessWidget {
+  const DotLabel(this.text, {super.key, required this.color});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          const SizedBox(width: Sp.b - 2),
+          Text(text, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.nx.text)),
+        ],
+      );
+}
+
+class SeverityMark extends StatelessWidget {
+  const SeverityMark(this.severity, {super.key});
+
+  final Severity severity;
+
+  @override
+  Widget build(BuildContext context) => DotLabel(severity.label, color: context.nx.severity(severity));
+}
+
+/// Small fact with an optional icon, for rows of metadata.
+class MetaItem extends StatelessWidget {
+  const MetaItem(this.text, {super.key, this.icon, this.color, this.mono = false});
+
+  final String text;
+  final IconData? icon;
+  final Color? color;
+  final bool mono;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nx;
+    // `mono` here means "figures line up": tabular numerals in the sans face.
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: color ?? c.textSecondary,
+          fontFeatures: mono ? const [FontFeature.tabularFigures()] : null,
+        );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[Icon(icon, size: 16, color: color ?? c.textMuted), const SizedBox(width: Sp.a)],
+        Flexible(child: Text(text, style: style, overflow: TextOverflow.ellipsis)),
+      ],
+    );
+  }
+}
+
+/// Labelled figure, e.g. an ETA. The dot says which map role it belongs to.
+class Figure extends StatelessWidget {
+  const Figure({super.key, required this.label, required this.value, required this.dot, this.valueKey});
+
+  final String label;
+  final String value;
+  final Color dot;
+  final Key? valueKey;
+
+  @override
+  Widget build(BuildContext context) {
+    // "9 min" shows the number large and the unit quiet; other values as is.
+    final m = RegExp(r'^(\d+) (min|s)$').firstMatch(value);
+    final Widget figure = m == null
+        ? Text(value, key: valueKey, style: context.mono(size: 30), maxLines: 1, overflow: TextOverflow.ellipsis)
+        : Text.rich(
+            key: valueKey,
+            TextSpan(children: [
+              TextSpan(text: m[1], style: context.mono(size: 32)),
+              TextSpan(text: ' ${m[2]}', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.nx.textSecondary)),
+            ]),
+            maxLines: 1,
+          );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DotLabel(label, color: dot),
+        const SizedBox(height: Sp.a),
+        figure,
+      ],
+    );
+  }
+}
+
+/// App frame shared by the three roles: switch role, title, simulation speed.
 class RoleScaffold extends StatelessWidget {
-  const RoleScaffold({super.key, required this.title, required this.accent, required this.body});
+  const RoleScaffold({super.key, required this.title, required this.body});
 
   final String title;
-  final Color accent;
   final Widget body;
 
   @override
@@ -96,22 +146,15 @@ class RoleScaffold extends StatelessWidget {
           icon: const Icon(Icons.swap_horiz),
           onPressed: () => store.setRole(null),
         ),
-        title: Row(
-          children: [
-            Container(width: 10, height: 10, decoration: BoxDecoration(color: accent, shape: BoxShape.circle)),
-            const SizedBox(width: 10),
-            Text(title),
-          ],
-        ),
+        title: Text(title),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: ActionChip(
+            padding: const EdgeInsets.only(right: Sp.b),
+            child: TextButton.icon(
               key: const Key('speed-chip'),
-              avatar: const Icon(Icons.speed, size: 16),
-              label: Text('${store.speed.toStringAsFixed(0)}x'),
-              tooltip: 'Simulation speed',
               onPressed: store.cycleSpeed,
+              icon: const Icon(Icons.speed, size: 18),
+              label: Text('${store.speed.toStringAsFixed(0)}x', style: context.mono(size: 14, color: context.nx.text)),
             ),
           ),
         ],
@@ -121,104 +164,212 @@ class RoleScaffold extends StatelessWidget {
   }
 }
 
-/// Five-step status timeline: Requested, Dispatched, En route, Arrived, Handed over.
-class StatusTimeline extends StatelessWidget {
-  const StatusTimeline({super.key, required this.request});
+/// Product mark: a short heartbeat trace and the name.
+class Wordmark extends StatelessWidget {
+  const Wordmark({super.key});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomPaint(size: const Size(32, 18), painter: _MarkPainter(context.nx.accent)),
+          const SizedBox(width: Sp.b),
+          Text('Nexus', style: Theme.of(context).textTheme.titleLarge),
+        ],
+      );
+}
+
+class _MarkPainter extends CustomPainter {
+  _MarkPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final m = s.height / 2;
+    final p = Path()
+      ..moveTo(0, m)
+      ..lineTo(s.width * 0.28, m)
+      ..lineTo(s.width * 0.40, m - s.height * 0.42)
+      ..lineTo(s.width * 0.55, m + s.height * 0.46)
+      ..lineTo(s.width * 0.68, m)
+      ..lineTo(s.width, m);
+    canvas.drawPath(
+      p,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _MarkPainter old) => old.color != color;
+}
+
+/// The status progress line: a heartbeat trace that advances through the five
+/// steps (Requested, Dispatched, En route, Arrived, Handed over).
+class StatusTrace extends StatelessWidget {
+  const StatusTrace({super.key, required this.request});
 
   final EmergencyRequest request;
 
   @override
   Widget build(BuildContext context) {
+    final c = context.nx;
     const steps = RequestStatus.values;
-    final current = request.status.index;
-    return Column(
-      children: [
-        for (var i = 0; i < steps.length; i++)
-          _Step(
-            label: steps[i].label,
-            hint: steps[i].hint,
-            time: request.timeline[steps[i]],
-            done: i < current,
-            active: i == current,
-            last: i == steps.length - 1,
+    final index = request.status.index;
+    final labelStyle = Theme.of(context).textTheme.labelSmall;
+    return Semantics(
+      label: 'Status: ${request.status.label}',
+      child: Column(
+        children: [
+          SizedBox(
+            height: 40,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: _TracePainter(
+                index: index,
+                count: steps.length,
+                done: c.ambulance,
+                rest: c.line,
+                now: c.text,
+                bg: c.surface,
+              ),
+            ),
           ),
-      ],
+          const SizedBox(height: Sp.b),
+          Row(
+            children: [
+              for (var i = 0; i < steps.length; i++)
+                Expanded(
+                  child: Text(
+                    steps[i].label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    style: labelStyle?.copyWith(
+                      fontSize: 11.5,
+                      color: i <= index ? c.text : c.textMuted,
+                      fontWeight: i == index ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _Step extends StatelessWidget {
-  const _Step({
-    required this.label,
-    required this.hint,
-    required this.time,
+class _TracePainter extends CustomPainter {
+  _TracePainter({
+    required this.index,
+    required this.count,
     required this.done,
-    required this.active,
-    required this.last,
+    required this.rest,
+    required this.now,
+    required this.bg,
   });
 
-  final String label;
-  final String hint;
-  final DateTime? time;
-  final bool done;
-  final bool active;
-  final bool last;
+  final int index;
+  final int count;
+  final Color done;
+  final Color rest;
+  final Color now;
+  final Color bg;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cell = size.width / count;
+    double x(int i) => cell * (i + 0.5);
+    final mid = size.height / 2;
+
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    // Remaining track.
+    canvas.drawLine(Offset(x(0), mid), Offset(x(count - 1), mid), line..color = rest);
+
+    // Completed track with the heartbeat blip just behind the current step.
+    final cx = x(index);
+    final blip = (cell * 0.34).clamp(10.0, 28.0);
+    final path = Path()..moveTo(x(0), mid);
+    final start = (cx - blip * 2).clamp(x(0), cx);
+    path
+      ..lineTo(start, mid)
+      ..lineTo(start + blip * 0.35, mid - 4)
+      ..lineTo(start + blip * 0.7, mid + 9)
+      ..lineTo(start + blip * 1.05, mid - 15)
+      ..lineTo(start + blip * 1.4, mid + 7)
+      ..lineTo(start + blip * 1.7, mid)
+      ..lineTo(cx, mid);
+    canvas.drawPath(path, line..color = done);
+
+    for (var i = 0; i < count; i++) {
+      final center = Offset(x(i), mid);
+      if (i < index) {
+        canvas.drawCircle(center, 4.5, Paint()..color = done);
+      } else if (i == index) {
+        canvas.drawCircle(center, 6, Paint()..color = now);
+        canvas.drawCircle(center, 2.5, Paint()..color = bg);
+      } else {
+        canvas.drawCircle(center, 4.5, Paint()..color = bg);
+        canvas.drawCircle(
+          center,
+          4.5,
+          Paint()
+            ..color = rest
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TracePainter old) => old.index != index || old.done != done || old.rest != rest;
+}
+
+/// Times each step happened, newest last.
+class StatusLog extends StatelessWidget {
+  const StatusLog({super.key, required this.request});
+
+  final EmergencyRequest request;
 
   @override
   Widget build(BuildContext context) {
-    final color = done ? NX.teal : (active ? NX.red : NX.border);
-    final reached = done || active;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 28,
-            child: Column(
+    final c = context.nx;
+    final rows = [
+      for (final s in RequestStatus.values)
+        if (request.timeline[s] != null) (s, request.timeline[s]!),
+    ];
+    return Column(
+      children: [
+        for (final (status, at) in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Sp.a),
+            child: Row(
               children: [
-                Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: reached ? color : Colors.transparent,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: color, width: 2),
+                SizedBox(width: 72, child: Text(_hms(at), style: context.mono(size: 13, weight: FontWeight.w400, color: c.textSecondary))),
+                Expanded(child: Text(status.label, style: Theme.of(context).textTheme.bodyMedium)),
+                Flexible(
+                  child: Text(
+                    status.hint,
+                    textAlign: TextAlign.end,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
-                  child: done ? const Icon(Icons.check, size: 13, color: Colors.white) : null,
                 ),
-                if (!last) Expanded(child: Container(width: 2, color: done ? NX.teal : NX.border)),
               ],
             ),
           ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          label,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: reached ? NX.text : NX.muted,
-                          ),
-                        ),
-                        Text(hint, style: const TextStyle(color: NX.muted, fontSize: 12)),
-                      ],
-                    ),
-                  ),
-                  if (time != null)
-                    Text(_hms(time!), style: const TextStyle(color: NX.muted, fontSize: 12)),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -227,52 +378,52 @@ class _Step extends StatelessWidget {
 }
 
 /// The patient brief that the citizen, crew and hospital all see.
-class PatientBriefCard extends StatelessWidget {
-  const PatientBriefCard({super.key, required this.request});
+class PatientBrief extends StatelessWidget {
+  const PatientBrief({super.key, required this.request});
 
   final EmergencyRequest request;
 
   @override
   Widget build(BuildContext context) {
     final r = request;
-    return Panel(
-      borderColor: r.severity.color.withValues(alpha: 0.5),
+    final c = context.nx;
+    final t = Theme.of(context).textTheme;
+    return Surface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  r.patientName,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                ),
-              ),
-              Tag(r.severity.label, color: r.severity.color),
+              Expanded(child: Text(r.patientName, style: t.titleMedium)),
+              const SizedBox(width: Sp.c),
+              SeverityMark(r.severity),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Sp.b),
           Wrap(
-            spacing: 8,
-            runSpacing: 6,
+            spacing: Sp.d,
+            runSpacing: Sp.a,
             children: [
-              Tag(r.condition.label, color: NX.blue, icon: r.condition.icon),
-              if (r.age != null) Tag('Age ${r.age}', color: NX.muted),
-              Tag(r.id, color: NX.muted),
+              MetaItem(r.condition.label, icon: r.condition.icon),
+              if (r.age != null) MetaItem('Age ${r.age}'),
+              MetaItem(r.id, mono: true),
             ],
           ),
           if (r.notes.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(r.notes, style: const TextStyle(color: NX.text)),
+            const SizedBox(height: Sp.c),
+            Text(r.notes, style: t.bodyMedium),
           ],
           if (r.vitals.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            const Text('LATEST VITALS FROM CREW',
-                style: TextStyle(color: NX.muted, fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 4),
-            Text(r.vitals.last.summary, style: const TextStyle(fontWeight: FontWeight.w700)),
-            if (r.vitals.last.note.isNotEmpty)
-              Text(r.vitals.last.note, style: const TextStyle(color: NX.muted)),
+            const SizedBox(height: Sp.c),
+            Divider(color: c.line),
+            const SizedBox(height: Sp.c),
+            Text('Latest vitals from crew', style: t.labelSmall),
+            const SizedBox(height: Sp.a),
+            Text(r.vitals.last.summary, style: context.mono(size: 15)),
+            if (r.vitals.last.note.isNotEmpty) ...[
+              const SizedBox(height: Sp.a),
+              Text(r.vitals.last.note, style: t.bodySmall),
+            ],
           ],
         ],
       ),
@@ -280,89 +431,28 @@ class PatientBriefCard extends StatelessWidget {
   }
 }
 
-/// Big ETA readout.
-class EtaTile extends StatelessWidget {
-  const EtaTile({super.key, required this.label, required this.value, required this.color});
-
-  final String label;
-  final String value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Panel(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label.toUpperCase(),
-                style: const TextStyle(color: NX.muted, fontSize: 11, letterSpacing: 1.3, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 4),
-            Text(value, style: TextStyle(color: color, fontSize: 26, fontWeight: FontWeight.w800)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// ECG-style line used on the role picker.
-class HeartbeatLine extends StatelessWidget {
-  const HeartbeatLine({super.key, this.height = 48});
-
-  final double height;
-
-  @override
-  Widget build(BuildContext context) =>
-      SizedBox(height: height, width: double.infinity, child: CustomPaint(painter: _HeartbeatPainter()));
-}
-
-class _HeartbeatPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final mid = size.height / 2;
-    final p = Path()
-      ..moveTo(0, mid)
-      ..lineTo(w * 0.34, mid)
-      ..lineTo(w * 0.40, mid - size.height * 0.32)
-      ..lineTo(w * 0.45, mid + size.height * 0.34)
-      ..lineTo(w * 0.51, mid - size.height * 0.46)
-      ..lineTo(w * 0.57, mid + size.height * 0.46)
-      ..lineTo(w * 0.62, mid)
-      ..lineTo(w * 0.70, mid - size.height * 0.12)
-      ..lineTo(w * 0.76, mid)
-      ..lineTo(w, mid);
-    canvas.drawPath(
-      p,
-      Paint()
-        ..color = NX.red
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Plain grid shown under the map so it still looks right when tiles cannot load.
+/// Plain grid shown under the map so it still reads when tiles cannot load.
 class GridBackground extends StatelessWidget {
   const GridBackground({super.key});
 
   @override
-  Widget build(BuildContext context) => const SizedBox.expand(child: CustomPaint(painter: _GridPainter()));
+  Widget build(BuildContext context) {
+    final c = context.nx;
+    return SizedBox.expand(child: CustomPaint(painter: _GridPainter(c.line.withValues(alpha: 0.7), c.bg)));
+  }
 }
 
 class _GridPainter extends CustomPainter {
-  const _GridPainter();
+  const _GridPainter(this.line, this.bg);
+
+  final Color line;
+  final Color bg;
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = bg);
     final paint = Paint()
-      ..color = NX.border.withValues(alpha: 0.6)
+      ..color = line
       ..strokeWidth = 1;
     const step = 40.0;
     for (var x = 0.0; x < size.width; x += step) {
@@ -371,18 +461,8 @@ class _GridPainter extends CustomPainter {
     for (var y = 0.0; y < size.height; y += step) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
     }
-    // A subtle vignette so markers stay readable.
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = RadialGradient(
-          radius: math.sqrt2 / 2,
-          colors: [Colors.transparent, NX.bg.withValues(alpha: 0.5)],
-        ).createShader(rect),
-    );
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _GridPainter old) => old.line != line || old.bg != bg;
 }

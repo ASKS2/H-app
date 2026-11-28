@@ -35,7 +35,9 @@ class _NexusAppState extends State<NexusApp> {
       child: MaterialApp(
         title: 'Nexus',
         debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        themeMode: ThemeMode.system,
         home: const _Home(),
       ),
     );
