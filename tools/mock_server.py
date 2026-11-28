@@ -391,7 +391,8 @@ class MockNexus:
             if changed:
                 self._publish({"type": "ambulances", "ambulances": changed})
             for r in self.requests:
-                if r["status"] != "handed_over":
+                # ETAs only change once a hospital or unit is attached; skip idle, undispatched requests.
+                if r["status"] != "handed_over" and (r["hospital_id"] or r["ambulance_id"]):
                     self._publish({"type": "request", "request": self.request_json(r)})
 
     def _move(self, a: dict[str, Any], dt: float) -> None:
