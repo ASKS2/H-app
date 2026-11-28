@@ -5,6 +5,7 @@ import '../services/geo.dart';
 import '../state/nexus_store.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/map_sheet.dart';
 import '../widgets/nexus_map.dart';
 import 'citizen/tracking_view.dart';
 
@@ -21,29 +22,29 @@ class CrewScreen extends StatelessWidget {
 
     return RoleScaffold(
       title: 'Ambulance crew',
-      accent: NX.teal,
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+      body: Column(
         children: [
-          DropdownButtonFormField<String>(
-            key: const Key('crew-unit'),
-            initialValue: unit.id,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Your unit'),
-            dropdownColor: NX.surface2,
-            items: [
-              for (final a in store.ambulances)
-                DropdownMenuItem(
-                  value: a.id,
-                  child: Text('${a.callsign}  ·  ${a.state.label}', overflow: TextOverflow.ellipsis),
-                ),
-            ],
-            onChanged: (id) {
-              if (id != null) store.selectCrewUnit(id);
-            },
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Sp.d, 0, Sp.d, Sp.c),
+            child: DropdownButtonFormField<String>(
+              key: const Key('crew-unit'),
+              initialValue: unit.id,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Your unit'),
+              dropdownColor: context.nx.raised,
+              items: [
+                for (final a in store.ambulances)
+                  DropdownMenuItem(
+                    value: a.id,
+                    child: Text('${a.callsign}, ${a.state.label.toLowerCase()}', overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (id) {
+                if (id != null) store.selectCrewUnit(id);
+              },
+            ),
           ),
-          const SizedBox(height: 12),
-          if (job == null) _NoJob(unit: unit, waiting: waiting) else _Job(unit: unit, job: job),
+          Expanded(child: job == null ? _NoJob(unit: unit, waiting: waiting) : _Job(unit: unit, job: job)),
         ],
       ),
     );
@@ -58,34 +59,34 @@ class _NoJob extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final c = context.nx;
+    final t = Theme.of(context).textTheme;
+    final busy = unit.state == AmbulanceState.busy;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(Sp.d, 0, Sp.d, Sp.f),
       children: [
         NexusMap(
           height: 220,
           center: unit.position,
           zoom: 13,
-          markers: [pinMarker(unit.position, NX.teal, Icons.airport_shuttle, size: 34, label: unit.callsign)],
+          markers: [pinMarker(unit.position, c.ambulance, Icons.airport_shuttle, size: 34, label: unit.callsign)],
         ),
-        const SizedBox(height: 12),
-        Panel(
+        const SizedBox(height: Sp.d),
+        Surface(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text(busy ? 'On another call' : 'No active job', style: t.titleMedium),
+              const SizedBox(height: Sp.a),
               Text(
-                unit.state == AmbulanceState.busy ? 'On another call' : 'No active job',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                unit.state == AmbulanceState.busy
+                busy
                     ? 'This unit is busy and will be available again shortly.'
-                    : 'This unit is available. Jobs appear here as soon as a citizen dispatches an emergency near it.',
-                style: const TextStyle(color: NX.muted),
+                    : 'This unit is available. A job appears here as soon as a citizen dispatches an emergency near it.',
+                style: t.bodySmall,
               ),
               if (waiting > 0) ...[
-                const SizedBox(height: 10),
-                Tag('$waiting request${waiting == 1 ? '' : 's'} waiting for a unit', color: NX.amber),
+                const SizedBox(height: Sp.c),
+                DotLabel('$waiting request${waiting == 1 ? '' : 's'} waiting for a unit', color: c.warn),
               ],
             ],
           ),
@@ -104,20 +105,20 @@ class _Job extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = NexusScope.of(context);
+    final c = context.nx;
     final hospital = store.hospitalById(job.hospitalId)!;
-    final atScene = unit.state == AmbulanceState.atScene;
 
     final String actionLabel;
     final VoidCallback? action;
     switch (unit.state) {
       case AmbulanceState.toScene:
-        actionLabel = 'Driving to patient (${formatEta(store.etaToPatient(job))})';
+        actionLabel = 'Driving to patient, ${formatEta(store.etaToPatient(job))}';
         action = null;
       case AmbulanceState.atScene:
         actionLabel = 'Patient on board';
         action = () => store.confirmPickup(job);
       case AmbulanceState.toHospital:
-        actionLabel = 'Driving to hospital (${formatEta(store.etaToHospital(job))})';
+        actionLabel = 'Driving to hospital, ${formatEta(store.etaToHospital(job))}';
         action = null;
       case AmbulanceState.atHospital:
         actionLabel = 'At hospital, waiting for handover';
@@ -127,63 +128,66 @@ class _Job extends StatelessWidget {
         action = null;
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return MapSheet(
+      mapBuilder: (inset) => TrackingMap(request: job, bottomInset: inset),
       children: [
-        TrackingMap(request: job),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          key: const Key('crew-action'),
-          style: FilledButton.styleFrom(backgroundColor: atScene ? NX.teal : null),
-          onPressed: action,
-          icon: Icon(atScene ? Icons.check : Icons.navigation),
-          label: Text(actionLabel),
+        // Only the pickup moment is an action. The other states are information,
+        // so they are shown as a status row rather than a dead-looking button.
+        if (action != null)
+          FilledButton(
+            key: const Key('crew-action'),
+            style: FilledButton.styleFrom(backgroundColor: c.ambulance),
+            onPressed: action,
+            child: Text(actionLabel),
+          )
+        else
+          Surface(
+            key: const Key('crew-action'),
+            child: Row(
+              children: [
+                Icon(Icons.navigation_outlined, size: 20, color: c.textSecondary),
+                const SizedBox(width: Sp.c),
+                Expanded(child: Text(actionLabel, style: Theme.of(context).textTheme.titleSmall)),
+              ],
+            ),
+          ),
+        const SizedBox(height: Sp.d),
+        Surface(
+          padding: const EdgeInsets.symmetric(horizontal: Sp.b, vertical: Sp.c),
+          child: StatusTrace(request: job),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: Sp.d),
         Row(
           children: [
-            EtaTile(
-              label: 'To patient',
-              value: job.status.index >= RequestStatus.enRoute.index ? 'Done' : formatEta(store.etaToPatient(job)),
-              color: NX.teal,
+            Expanded(
+              child: Figure(
+                label: 'To patient',
+                value: job.status.index >= RequestStatus.enRoute.index ? 'Done' : formatEta(store.etaToPatient(job)),
+                dot: c.ambulance,
+              ),
             ),
-            const SizedBox(width: 10),
-            EtaTile(
-              label: 'To hospital',
-              value: job.status.index >= RequestStatus.arrived.index ? 'Arrived' : formatEta(store.etaToHospital(job)),
-              color: NX.blue,
+            Expanded(
+              child: Figure(
+                label: 'To hospital',
+                value: job.status.index >= RequestStatus.arrived.index ? 'Arrived' : formatEta(store.etaToHospital(job)),
+                dot: c.hospital,
+              ),
             ),
           ],
         ),
-        const SectionTitle('Destination'),
-        Panel(
-          child: Row(
-            children: [
-              const Icon(Icons.local_hospital, color: NX.blue),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(hospital.name, style: const TextStyle(fontWeight: FontWeight.w800)),
-                    Text(hospital.area, style: const TextStyle(color: NX.muted, fontSize: 12)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SectionTitle('Patient brief'),
-        PatientBriefCard(request: job),
-        const SizedBox(height: 10),
+        const SectionLabel('Destination'),
+        HospitalLine(hospital: hospital),
+        const SectionLabel('Patient brief'),
+        PatientBrief(request: job),
+        const SizedBox(height: Sp.c),
         OutlinedButton.icon(
           key: const Key('add-vitals'),
           onPressed: job.isOpen ? () => _addVitals(context, store, job) : null,
-          icon: const Icon(Icons.monitor_heart),
+          icon: const Icon(Icons.monitor_heart_outlined, size: 20),
           label: const Text('Add vitals and send to hospital'),
         ),
-        const SectionTitle('Status'),
-        Panel(child: StatusTimeline(request: job)),
+        const SectionLabel('Log'),
+        StatusLog(request: job),
       ],
     );
   }
@@ -192,7 +196,6 @@ class _Job extends StatelessWidget {
     final result = await showModalBottomSheet<Vitals>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: NX.surface,
       builder: (_) => const _VitalsSheet(),
     );
     if (result != null) store.addVitals(job, result);
@@ -233,31 +236,31 @@ class _VitalsSheetState extends State<_VitalsSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.fromLTRB(Sp.d, Sp.d, Sp.d, Sp.d + MediaQuery.of(context).viewInsets.bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Patient vitals', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 12),
+          Text('Patient vitals', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: Sp.d),
           Row(children: [
             _num('Heart rate', _hr, const Key('vital-hr')),
-            const SizedBox(width: 10),
+            const SizedBox(width: Sp.c),
             _num('SpO2 %', _spo2, const Key('vital-spo2')),
           ]),
-          const SizedBox(height: 10),
+          const SizedBox(height: Sp.c),
           Row(children: [
             _num('BP systolic', _sys, const Key('vital-sys')),
-            const SizedBox(width: 10),
+            const SizedBox(width: Sp.c),
             _num('BP diastolic', _dia, const Key('vital-dia')),
           ]),
-          const SizedBox(height: 10),
+          const SizedBox(height: Sp.c),
           TextField(
             key: const Key('vital-note'),
             controller: _note,
             decoration: const InputDecoration(labelText: 'Note for the hospital'),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Sp.d),
           FilledButton(
             key: const Key('send-vitals'),
             onPressed: () => Navigator.of(context).pop(
