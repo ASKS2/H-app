@@ -7,7 +7,7 @@ standard library (http.server, threading and a hand-rolled WebSocket frame write
 It implements the endpoints, the simulation rules (haversine, road factor, 30 km/h,
 scoring weights, queueing) and the WebSocket events closely enough for the tools, but it
 keeps everything in memory, has no persistence, and takes shortcuts a real server must not
-(for example it ignores WebSocket pings from clients and never validates frame masks).
+(for example it keeps no per-client state beyond an event queue and never validates frame masks).
 
 Run it by hand::
 
@@ -443,6 +443,31 @@ def _ws_frame(payload: bytes, opcode: int = 0x1) -> bytes:
     return head + payload
 
 
+def _parse_client_frames(buf: bytes) -> tuple[list[tuple[int, bytes]], bytes]:
+    """Split complete (masked) client frames off ``buf``. Returns (frames, leftover bytes)."""
+    frames: list[tuple[int, bytes]] = []
+    while len(buf) >= 2:
+        opcode, masked, n, pos = buf[0] & 0x0F, bool(buf[1] & 0x80), buf[1] & 0x7F, 2
+        if n == 126:
+            if len(buf) < 4:
+                break
+            n, pos = struct.unpack(">H", buf[2:4])[0], 4
+        elif n == 127:
+            if len(buf) < 10:
+                break
+            n, pos = struct.unpack(">Q", buf[2:10])[0], 10
+        mask = buf[pos:pos + 4] if masked else b""
+        pos += 4 if masked else 0
+        if len(buf) < pos + n:
+            break
+        payload = buf[pos:pos + n]
+        if masked:
+            payload = bytes(b ^ mask[i % 4] for i, b in enumerate(payload))
+        frames.append((opcode, payload))
+        buf = buf[pos + n:]
+    return frames, buf
+
+
 Route = tuple[str, "re.Pattern[str]", Callable[..., Any], int]
 
 
@@ -554,6 +579,7 @@ def _make_handler(world: MockNexus) -> type[BaseHTTPRequestHandler]:
             self.close_connection = True
             sock = self.connection
             q, snapshot = world.subscribe()
+            inbox = b""
             try:
                 sock.sendall(_ws_frame(snapshot.encode()))
                 while True:
@@ -568,8 +594,16 @@ def _make_handler(world: MockNexus) -> type[BaseHTTPRequestHandler]:
                         sock.sendall(_ws_frame(item.encode()))
                     if select.select([sock], [], [], 0)[0]:
                         data = sock.recv(4096)
-                        if not data or (data[0] & 0x0F) == 0x8:  # closed or close frame
+                        if not data:
                             return
+                        inbox += data
+                        frames, inbox = _parse_client_frames(inbox)
+                        for opcode, payload in frames:
+                            if opcode == 0x8:  # close
+                                sock.sendall(_ws_frame(payload[:2], 0x8))
+                                return
+                            if opcode == 0x9:  # ping -> pong
+                                sock.sendall(_ws_frame(payload, 0xA))
             except OSError:
                 return
             finally:

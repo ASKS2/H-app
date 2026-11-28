@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -34,6 +35,7 @@ ETA_CUTOFF_MINUTES = 45.0
 BEDS_FOR_FULL_SCORE = 8
 WEIGHT_ETA, WEIGHT_SPECIALTY, WEIGHT_BEDS = 0.4, 0.3, 0.3
 
+_ID_RE = re.compile(r"NX-\d+")
 SCHEMA_DIR = Path(__file__).resolve().parent / "schemas"
 
 
@@ -137,7 +139,7 @@ class Api:
         start = time.perf_counter()
         resp = await self._client.request(method, path, **kwargs)
         elapsed = time.perf_counter() - start
-        self.samples.append((f"{method} {label or path}", elapsed))
+        self.samples.append((f"{method} {label or _ID_RE.sub('{id}', path)}", elapsed))
         try:
             body: Any = resp.json()
             is_json = True

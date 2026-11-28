@@ -258,8 +258,9 @@ async def run_checks(args: argparse.Namespace) -> int:
             await tap.start()
         except Exception as exc:  # noqa: BLE001
             tap.problems.append(f"could not start websocket: {exc}")
+        await tap.wait_for_type("snapshot", timeout=5)
         ck.check("WebSocket /ws connects", not tap.problems and bool(tap.messages),
-                 "; ".join(tap.problems) or "no snapshot received", )
+                 "; ".join(tap.problems) or "no snapshot received within 5 s")
         if tap.messages:
             first = tap.messages[0][1]
             ck.check("WebSocket sends a snapshot first",
