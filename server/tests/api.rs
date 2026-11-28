@@ -680,3 +680,50 @@ async fn the_websocket_sends_a_snapshot_then_live_events() {
     assert_eq!(snap2["requests"].as_array().unwrap().len(), 1);
     assert_eq!(snap2["sim"], json!({ "speed": 20 }));
 }
+
+#[tokio::test]
+async fn a_client_that_falls_behind_gets_a_snapshot_and_no_stale_frames_after_it() {
+    let state = Arc::new(AppState::in_memory(7));
+    let app = router(state.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    let (mut ws, _) = tokio_tungstenite::connect_async(format!("ws://{addr}/api/v1/ws"))
+        .await
+        .unwrap();
+    assert_eq!(next_frame(&mut ws).await["type"], "snapshot");
+
+    // A dozen units driving, so every tick produces plenty of frames.
+    let api = Api::with_state(state.clone());
+    for _ in 0..12 {
+        let r = api.create_request().await;
+        let id = r["id"].as_str().unwrap().to_string();
+        api.post(
+            &format!("/requests/{id}/dispatch"),
+            Some(json!({ "hospital_id": "aiims" })),
+        )
+        .await;
+    }
+    // The client reads nothing while the world moves on, far past the 1024 frames the
+    // broadcast channel keeps, so the server has to resync it.
+    for _ in 0..1500 {
+        state.tick(1.0);
+    }
+    tokio::time::sleep(Duration::from_millis(200)).await;
+
+    // Reading again, the server resyncs the client with a second snapshot...
+    let mut resynced = false;
+    for _ in 0..200_000 {
+        if next_frame(&mut ws).await["type"] == "snapshot" {
+            resynced = true;
+            break;
+        }
+    }
+    assert!(resynced, "never got a resync snapshot");
+    // ...and nothing older than that snapshot may follow it: the world has not moved since.
+    let stale = tokio::time::timeout(Duration::from_millis(500), ws.next()).await;
+    assert!(
+        stale.is_err(),
+        "stale frames arrived after the resync snapshot"
+    );
+}

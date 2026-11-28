@@ -177,8 +177,14 @@ async fn ws_session(mut socket: WebSocket, state: Shared) {
             msg = rx.recv() => {
                 let frame = match msg {
                     Ok(frame) => frame,
-                    // This client fell behind: resync it with a fresh snapshot.
-                    Err(RecvError::Lagged(_)) => state.snapshot(),
+                    // This client fell behind. Resync it with a fresh snapshot AND a fresh
+                    // subscription taken together, so the frames still buffered in the old
+                    // receiver (all older than the snapshot) are dropped, not replayed after it.
+                    Err(RecvError::Lagged(_)) => {
+                        let (snapshot, fresh) = state.snapshot_and_subscribe();
+                        rx = fresh;
+                        snapshot
+                    }
                     Err(RecvError::Closed) => break,
                 };
                 if socket.send(Message::Text(frame.into())).await.is_err() {
