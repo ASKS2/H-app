@@ -184,7 +184,7 @@ void main() {
     final r = newRequest(s);
     s.addVitals(r, Vitals(heartRate: 110, systolic: 90, diastolic: 60, spo2: 94, note: 'Sweating'));
     expect(r.vitals, hasLength(1));
-    expect(r.vitals.last.summary, 'HR 110  ·  BP 90/60  ·  SpO2 94%');
+    expect(r.vitals.last.summary, 'HR 110, BP 90/60, SpO2 94%');
   });
 
   test('bed adjustments stay between zero and capacity', () {

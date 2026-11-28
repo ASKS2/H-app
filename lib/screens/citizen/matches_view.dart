@@ -8,7 +8,7 @@ import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/nexus_map.dart';
 
-/// Steps 2-3: review ranked hospitals, then dispatch.
+/// Steps 2 and 3: review ranked hospitals, then dispatch.
 class MatchesView extends StatefulWidget {
   const MatchesView({super.key, required this.request});
 
@@ -24,78 +24,109 @@ class _MatchesViewState extends State<MatchesView> {
   @override
   Widget build(BuildContext context) {
     final store = NexusScope.of(context);
+    final c = context.nx;
+    final t = Theme.of(context).textTheme;
     final r = widget.request;
     final matches = store.matchesFor(r);
     // Default to the best hospital; keep the user's pick unless it vanished.
     final selected = matches.where((m) => m.hospital.id == _selectedId).firstOrNull ?? matches.first;
-
     final top = matches.take(4).toList();
+
     return Column(
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            padding: const EdgeInsets.fromLTRB(Sp.d, 0, Sp.d, Sp.d),
             children: [
               NexusMap(
-                height: 210,
+                height: 200,
                 fitPoints: [r.location, ...top.map((m) => m.hospital.location)],
                 markers: [
-                  for (final m in matches)
+                  // Only the best six, so the map stays readable.
+                  for (final m in matches.take(6))
                     pinMarker(
                       m.hospital.location,
-                      m.hospital.id == selected.hospital.id ? NX.amber : (m.suitable ? NX.blue : NX.muted),
+                      m.suitable ? c.hospital : c.textMuted,
                       Icons.local_hospital,
-                      size: m.hospital.id == selected.hospital.id ? 38 : 28,
+                      size: m.hospital.id == selected.hospital.id ? 36 : 26,
                     ),
-                  pinMarker(r.location, NX.red, Icons.person_pin_circle, label: 'Patient'),
+                  pinMarker(r.location, c.patient, Icons.person_pin_circle, label: 'Patient'),
                 ],
               ),
-              const SectionTitle('Best hospitals for this emergency'),
+              const SectionLabel('Best hospitals for this emergency'),
               Text(
                 '${r.condition.label}, ${r.severity.label.toLowerCase()}. Ranked by ETA, specialty and free beds (simulated capacity).',
-                style: const TextStyle(color: NX.muted, fontSize: 13),
+                style: t.bodySmall,
               ),
-              const SizedBox(height: 10),
-              for (var i = 0; i < matches.length; i++)
-                _MatchTile(
-                  key: Key('match-${matches[i].hospital.id}'),
-                  rank: i + 1,
-                  match: matches[i],
-                  selected: matches[i].hospital.id == selected.hospital.id,
-                  onTap: () => setState(() => _selectedId = matches[i].hospital.id),
+              const SizedBox(height: Sp.c),
+              Surface(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    for (var i = 0; i < matches.length; i++) ...[
+                      if (i > 0) const Divider(),
+                      _MatchRow(
+                        key: Key('match-${matches[i].hospital.id}'),
+                        rank: i + 1,
+                        match: matches[i],
+                        selected: matches[i].hospital.id == selected.hospital.id,
+                        onTap: () => setState(() => _selectedId = matches[i].hospital.id),
+                      ),
+                    ],
+                  ],
                 ),
+              ),
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-          child: Row(
-            children: [
-              TextButton(
-                onPressed: () => store.discardRequest(r),
-                child: const Text('Back'),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton.icon(
-                  key: const Key('dispatch'),
-                  onPressed: () => store.dispatch(r, selected.hospital.id),
-                  icon: const Icon(Icons.emergency),
-                  label: Text('Dispatch to ${_short(selected.hospital.name)}', overflow: TextOverflow.ellipsis),
+        DecoratedBox(
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(Sp.d, Sp.c, Sp.d, Sp.c),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.local_hospital_outlined, size: 16, color: c.hospital),
+                    const SizedBox(width: Sp.b),
+                    Expanded(
+                      child: Text(
+                        selected.hospital.name,
+                        key: const Key('selected-hospital'),
+                        style: t.bodySmall?.copyWith(color: c.text),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: Sp.b),
+                Row(
+                  children: [
+                    TextButton(onPressed: () => store.discardRequest(r), child: const Text('Back')),
+                    const SizedBox(width: Sp.b),
+                    Expanded(
+                      child: FilledButton(
+                        key: const Key('dispatch'),
+                        onPressed: () => store.dispatch(r, selected.hospital.id),
+                        child: const Text('Dispatch ambulance'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ],
     );
   }
-
-  static String _short(String name) => name.length > 24 ? '${name.substring(0, 22)}...' : name;
 }
 
-class _MatchTile extends StatelessWidget {
-  const _MatchTile({
+class _MatchRow extends StatelessWidget {
+  const _MatchRow({
     super.key,
     required this.rank,
     required this.match,
@@ -110,70 +141,76 @@ class _MatchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.nx;
+    final t = Theme.of(context).textTheme;
     final h = match.hospital;
     final pct = (match.score * 100).round();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Panel(
-          borderColor: selected ? NX.amber : NX.border,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 14,
-                    backgroundColor: match.suitable ? NX.blue : NX.surface2,
-                    child: Text('$rank', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        color: selected ? c.raised : Colors.transparent,
+        padding: const EdgeInsets.all(Sp.d),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(width: 28, child: Text('$rank', style: context.mono(size: 14, color: c.textMuted))),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        h.name,
+                        style: t.titleSmall?.copyWith(color: match.suitable ? c.text : c.textSecondary),
+                      ),
+                      Text(h.area, style: t.bodySmall),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(h.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                        Text(h.area, style: const TextStyle(color: NX.muted, fontSize: 12)),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    '$pct%',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: match.suitable ? NX.teal : NX.muted,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  Tag('ETA ${formatEta(match.etaSeconds)}', color: NX.blue, icon: Icons.schedule),
-                  Tag(formatKm(match.distanceKm), color: NX.muted, icon: Icons.near_me),
-                  Tag(
-                    h.freeBeds == 0 ? 'No free beds' : '${h.freeBeds} free beds',
-                    color: h.freeBeds == 0 ? NX.red : NX.teal,
-                    icon: Icons.bed,
-                  ),
-                  if (match.specialtyScore == 0) const Tag('No matching specialty', color: NX.red),
-                ],
-              ),
-              if (selected) ...[
-                const SizedBox(height: 12),
-                const Divider(height: 1, color: NX.border),
-                const SizedBox(height: 10),
-                _Bar(label: 'ETA', weight: weightEta, value: match.etaScore),
-                _Bar(label: 'Specialty', weight: weightSpecialty, value: match.specialtyScore),
-                _Bar(label: 'Free beds', weight: weightBeds, value: match.bedScore),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('$pct', style: context.mono(size: 22, color: match.suitable ? c.text : c.textMuted)),
+                    Text('score', style: t.labelSmall),
+                  ],
+                ),
               ],
+            ),
+            const SizedBox(height: Sp.b),
+            Padding(
+              padding: const EdgeInsets.only(left: 28),
+              child: Wrap(
+                spacing: Sp.d,
+                runSpacing: Sp.a,
+                children: [
+                  MetaItem('ETA ${formatEta(match.etaSeconds)}', icon: Icons.schedule, mono: true),
+                  MetaItem(formatKm(match.distanceKm), icon: Icons.near_me_outlined, mono: true),
+                  MetaItem(
+                    h.freeBeds == 0 ? 'No free beds' : '${h.freeBeds} free beds',
+                    icon: Icons.bed_outlined,
+                    color: h.freeBeds == 0 ? c.patient : null,
+                    mono: true,
+                  ),
+                  if (match.specialtyScore == 0) MetaItem('No matching specialty', color: c.patient),
+                ],
+              ),
+            ),
+            if (selected) ...[
+              const SizedBox(height: Sp.c),
+              Padding(
+                padding: const EdgeInsets.only(left: 28),
+                child: Column(
+                  children: [
+                    _Bar(label: 'ETA', weight: weightEta, value: match.etaScore),
+                    _Bar(label: 'Specialty', weight: weightSpecialty, value: match.specialtyScore),
+                    _Bar(label: 'Free beds', weight: weightBeds, value: match.bedScore),
+                  ],
+                ),
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -189,25 +226,24 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.nx;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: Sp.b - 2),
       child: Row(
         children: [
-          SizedBox(width: 84, child: Text('$label ${(weight * 100).round()}%', style: const TextStyle(color: NX.muted, fontSize: 12))),
+          SizedBox(
+            width: 96,
+            child: Text('$label ${(weight * 100).round()}%', style: Theme.of(context).textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
           Expanded(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: value,
-                minHeight: 7,
-                backgroundColor: NX.surface2,
-                color: NX.teal,
-              ),
+              borderRadius: BorderRadius.circular(2),
+              child: LinearProgressIndicator(value: value, minHeight: 4, backgroundColor: c.line, color: c.text),
             ),
           ),
           SizedBox(
-            width: 40,
-            child: Text('${(value * 100).round()}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 12)),
+            width: 36,
+            child: Text('${(value * 100).round()}', textAlign: TextAlign.right, style: context.mono(size: 12, weight: FontWeight.w400, color: c.textSecondary)),
           ),
         ],
       ),

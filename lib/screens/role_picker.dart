@@ -11,56 +11,62 @@ class RolePickerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = NexusScope.read(context);
+    final c = context.nx;
+    final t = Theme.of(context).textTheme;
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+          padding: const EdgeInsets.fromLTRB(Sp.e, Sp.e, Sp.e, Sp.e),
           children: [
-            const Text(
-              'N E X U S',
-              style: TextStyle(color: NX.muted, fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 2),
+            const Align(alignment: Alignment.centerLeft, child: Wordmark()),
+            const SizedBox(height: Sp.f + Sp.e),
+            Text('Right hospital. Right ambulance. Right now.', style: t.headlineMedium),
+            const SizedBox(height: Sp.c),
+            Text(
+              'Emergency coordination across citizens, ambulance crews and hospitals.',
+              style: t.bodySmall?.copyWith(fontSize: 15),
             ),
-            const SizedBox(height: 18),
-            const Text(
-              'Smart Emergency Response & Hospital Coordination',
-              style: TextStyle(fontSize: 30, height: 1.15, fontWeight: FontWeight.w800, fontFamily: 'serif'),
+            const SizedBox(height: Sp.f),
+            Text('Choose a role', style: t.labelMedium),
+            const SizedBox(height: Sp.b),
+            Surface(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  _RoleRow(
+                    key: const Key('role-citizen'),
+                    icon: Icons.person_pin_circle_outlined,
+                    color: c.patient,
+                    title: 'Citizen',
+                    subtitle: 'Report an emergency, get matched to a hospital, track the ambulance',
+                    onTap: () => store.setRole(Role.citizen),
+                  ),
+                  const Divider(),
+                  _RoleRow(
+                    key: const Key('role-crew'),
+                    icon: Icons.airport_shuttle_outlined,
+                    color: c.ambulance,
+                    title: 'Ambulance crew',
+                    subtitle: 'See the job and patient brief, confirm pickup, send vitals ahead',
+                    onTap: () => store.setRole(Role.crew),
+                  ),
+                  const Divider(),
+                  _RoleRow(
+                    key: const Key('role-hospital'),
+                    icon: Icons.local_hospital_outlined,
+                    color: c.hospital,
+                    title: 'Hospital',
+                    subtitle: 'Watch incoming patients, manage free beds, confirm handover',
+                    onTap: () => store.setRole(Role.hospital),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            const Text('Right hospital. Right ambulance. Right now.', style: TextStyle(color: NX.muted, fontSize: 16)),
-            const SizedBox(height: 18),
-            const HeartbeatLine(),
-            const SizedBox(height: 22),
-            const Text('Choose your role', style: TextStyle(fontSize: 14, color: NX.muted, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 10),
-            _RoleCard(
-              key: const Key('role-citizen'),
-              icon: Icons.person_pin_circle,
-              color: NX.red,
-              title: 'Citizen',
-              subtitle: 'Report an emergency, get matched to a hospital, track the ambulance.',
-              onTap: () => store.setRole(Role.citizen),
-            ),
-            _RoleCard(
-              key: const Key('role-crew'),
-              icon: Icons.emergency,
-              color: NX.teal,
-              title: 'Ambulance crew',
-              subtitle: 'See the job and patient brief, confirm pickup, send vitals ahead.',
-              onTap: () => store.setRole(Role.crew),
-            ),
-            _RoleCard(
-              key: const Key('role-hospital'),
-              icon: Icons.local_hospital,
-              color: NX.blue,
-              title: 'Hospital',
-              subtitle: 'Watch incoming patients, manage free beds, confirm handover.',
-              onTap: () => store.setRole(Role.hospital),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Prototype running on simulated data (Delhi NCR). Not a medical device. '
+            const SizedBox(height: Sp.e),
+            Text(
+              'Runs on simulated data for Delhi NCR. Not a medical device. '
               'In a real emergency, call your local emergency number.',
-              style: TextStyle(color: NX.muted, fontSize: 12),
+              style: t.bodySmall?.copyWith(color: c.textMuted),
             ),
           ],
         ),
@@ -69,8 +75,8 @@ class RolePickerScreen extends StatelessWidget {
   }
 }
 
-class _RoleCard extends StatelessWidget {
-  const _RoleCard({
+class _RoleRow extends StatelessWidget {
+  const _RoleRow({
     super.key,
     required this.icon,
     required this.color,
@@ -87,34 +93,28 @@ class _RoleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Panel(
-          child: Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                child: Icon(icon, color: Colors.white),
+    final t = Theme.of(context).textTheme;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(Rad.card),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Sp.d, vertical: Sp.d),
+        child: Row(
+          children: [
+            Icon(icon, size: 24, color: color),
+            const SizedBox(width: Sp.d),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: t.titleSmall?.copyWith(fontSize: 16, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: t.bodySmall),
+                ],
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 2),
-                    Text(subtitle, style: const TextStyle(color: NX.muted, fontSize: 13)),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right, color: NX.muted),
-            ],
-          ),
+            ),
+            Icon(Icons.chevron_right, color: context.nx.textMuted),
+          ],
         ),
       ),
     );
