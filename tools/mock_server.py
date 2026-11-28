@@ -282,7 +282,9 @@ class MockNexus:
         with self.lock:
             r = self._request(rid)
             amb = self._ambulance(r["ambulance_id"])
-            if amb is None or amb["state"] != "at_scene":
+            # The unit must be at the patient and still on this request (a handed-over request
+            # keeps its ambulance_id, and that unit may be at another patient by now).
+            if amb is None or amb["state"] != "at_scene" or amb["request_id"] != r["id"]:
                 raise ApiError(409, "conflict", "the unit is not at the scene")
             self._pickup(r, amb)
             return self.request_json(r)

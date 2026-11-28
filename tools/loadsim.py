@@ -117,13 +117,15 @@ async def run_emergency(api: Api, em: Emergency, rng: random.Random, args: argpa
             "patient_name": rng.choice(FIRST_NAMES), "age": rng.choice([None, rng.randint(1, 95)]),
             "condition": em.condition, "severity": em.severity, "notes": f"loadsim #{em.index}",
             "lat": round(lat, 5), "lng": round(lng, 5)})
-        if created.status != 201:
+        if created.status != 201 or not isinstance(created.body, dict) or "id" not in created.body:
             return _fail(em, f"POST /requests -> {created.status} {created.body}")
         em.request_id = rid = created.body["id"]
 
         matches = await api.get(f"/requests/{rid}/matches")
         if not matches.ok:
             return _fail(em, f"GET matches -> {matches.status} {matches.body}")
+        if not isinstance(matches.body, list):
+            return _fail(em, f"GET matches -> unexpected body {matches.body}")
         top = next((m for m in matches.body if m.get("suitable")), None)
         if top is None:
             em.outcome = "no_suitable_hospital"
@@ -169,7 +171,7 @@ async def run_emergency(api: Api, em: Emergency, rng: random.Random, args: argpa
                         return _fail(em, f"POST pickup -> {p.status} {p.body}")
             await asyncio.sleep(args.poll_interval)
         em.outcome = "timed_out"
-    except httpx.HTTPError as exc:
+    except Exception as exc:  # noqa: BLE001 - one bad response must not abort the whole run
         _fail(em, f"{type(exc).__name__}: {exc}")
 
 
@@ -195,7 +197,8 @@ async def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             if not r.ok:
                 print(f"ERROR could not set speed {args.speed}: {r.status} {r.body}", file=sys.stderr)
                 return 2, {}
-        speed = (await api.get("/sim")).body.get("speed", 5)
+        sim = await api.get("/sim")
+        speed = sim.body.get("speed", 5) if isinstance(sim.body, dict) else 5
         print(f"loadsim: {args.count} emergencies at {args.rate}/s against {args.base_url} (sim speed {speed}x)")
 
         await ws.start()
@@ -209,11 +212,15 @@ async def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             tasks.append(asyncio.create_task(run_emergency(api, em, random.Random(rng.random()), args)))
         await asyncio.gather(*tasks)
         wall = time.perf_counter() - started
+        # The simulated-time figures use the speed read above, so notice if someone changed it.
+        end_sim = await api.get("/sim")
+        speed_end = end_sim.body.get("speed") if isinstance(end_sim.body, dict) else None
         await asyncio.sleep(0.2)  # let the last WebSocket events arrive
         await ws.stop()
         samples = list(api.samples)
 
     summary = summarise(emergencies, samples, ws, speed, wall)
+    summary["sim_speed_changed"] = speed_end is not None and speed_end != speed
     print_summary(summary)
     if args.json_out:
         with open(args.json_out, "w", encoding="utf-8") as fh:
@@ -274,6 +281,10 @@ def print_summary(s: dict[str, Any]) -> None:
         print(f"\ndispatch -> handover (simulated): p50 {sim['p50']:.0f} s  p95 {sim['p95']:.0f} s  max {sim['max']:.0f} s"
               f"   ({sim['p50'] / 60:.1f} / {sim['p95'] / 60:.1f} / {sim['max'] / 60:.1f} min)")
         print(f"dispatch -> handover (real wall): p50 {wall['p50']:.1f} s  p95 {wall['p95']:.1f} s  max {wall['max']:.1f} s")
+        print("  (approximate: timed on this client, so each figure includes up to one poll interval "
+              "and any wait for a free unit)")
+        if s.get("sim_speed_changed"):
+            print("  WARNING: the sim speed changed during the run, so the simulated-time figures are off")
     else:
         print("\ndispatch -> handover: no request completed")
     events = ", ".join(f"{k}={v}" for k, v in sorted(s["ws_events"].items())) or "none"

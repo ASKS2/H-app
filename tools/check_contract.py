@@ -41,7 +41,8 @@ from nexus_common import (
 )
 
 STATUS_ORDER = ["requested", "dispatched", "en_route", "arrived", "handed_over"]
-SCORE_TOLERANCE = 1e-3  # the contract's test vectors use 1e-6; this tolerates servers that round
+SCORE_TOLERANCE = 1e-6  # the tolerance docs/API.md and the shared test vectors use for scores
+LOOSE_SCORE_TOLERANCE = 1e-3  # --loose-scores: for a server that rounds the scores it returns
 
 
 @dataclass
@@ -154,7 +155,8 @@ class WsTap:
 
 
 # ----------------------------------------------------------------- semantic checks
-def check_matches(ck: Checker, label: str, matches: list[dict], hospitals: list[dict], req: dict) -> None:
+def check_matches(ck: Checker, label: str, matches: list[dict], hospitals: list[dict], req: dict,
+                  score_tol: float = SCORE_TOLERANCE) -> None:
     by_id = {h["id"]: h for h in hospitals}
     ck.check(f"{label}: one match per hospital", sorted(m["hospital_id"] for m in matches) == sorted(by_id),
              f"got {[m['hospital_id'] for m in matches]}")
@@ -172,7 +174,7 @@ def check_matches(ck: Checker, label: str, matches: list[dict], hospitals: list[
         expected = {"distance_km": dist / 1000, "eta_seconds": eta, "eta_score": eta_score,
                     "specialty_score": spec, "bed_score": beds, "score": score}
         for key, want in expected.items():
-            tol = 0.001 if key == "distance_km" else 0.5 if key == "eta_seconds" else SCORE_TOLERANCE
+            tol = 0.001 if key == "distance_km" else 0.5 if key == "eta_seconds" else score_tol
             if abs(m[key] - want) > tol:
                 bad.append(f"{h['id']}.{key}={m[key]:.4f} expected {want:.4f}")
         if m["suitable"] != (spec > 0 and h["free_beds"] > 0):
@@ -373,10 +375,11 @@ async def _mutating_checks(ck: Checker, api: Api, tap: WsTap, hospitals: list[di
              "; ".join(schema_errors(ck.validators["hospital_match"], bad[0])) if bad else "")
     if bad:
         return
-    check_matches(ck, "matches (cardiac)", m.body, live_hospitals, req1)
+    score_tol = LOOSE_SCORE_TOLERANCE if args.loose_scores else SCORE_TOLERANCE
+    check_matches(ck, "matches (cardiac)", m.body, live_hospitals, req1, score_tol)
     m2 = await api.get(f"/requests/{req2['id']}/matches")
     if m2.ok and isinstance(m2.body, list) and not any(schema_errors(ck.validators["hospital_match"], x) for x in m2.body):
-        check_matches(ck, "matches (trauma)", m2.body, live_hospitals, req2)
+        check_matches(ck, "matches (trauma)", m2.body, live_hospitals, req2, score_tol)
 
     # --------------------------------------------------------------- dispatch
     top = next((x for x in m.body if x["suitable"]), None)
@@ -477,9 +480,15 @@ async def _lifecycle(ck: Checker, api: Api, args: argparse.Namespace) -> None:
     created = await api.post("/requests", {"patient_name": "Lifecycle", "age": 40, "condition": "other",
                                            "severity": "serious", "notes": "conformance lifecycle",
                                            "lat": free["lat"], "lng": free["lng"]})
+    if created.status != 201 or not isinstance(created.body, dict) or "id" not in created.body:
+        ck.check("lifecycle: POST /requests", False, f"got HTTP {created.status}: {_short(created.body)}")
+        return
     rid = created.body["id"]
     matches = (await api.get(f"/requests/{rid}/matches")).body
-    top = next((x for x in matches if x["suitable"]), None)
+    if not isinstance(matches, list):
+        ck.check("lifecycle: GET matches returns an array", False, _short(matches))
+        return
+    top = next((x for x in matches if isinstance(x, dict) and x.get("suitable")), None)
     if top is None:
         ck.skip("pickup/handover lifecycle", "no suitable hospital")
         return
@@ -548,6 +557,75 @@ async def _lifecycle(ck: Checker, api: Api, args: argparse.Namespace) -> None:
     ck.check("statuses only ever moved forward", [STATUS_ORDER.index(s) for s in seen] == sorted(STATUS_ORDER.index(s) for s in seen), str(seen))
     r = await api.post(f"/requests/{rid}/handover")
     ck.error("POST handover twice", r, 409, "conflict")
+    await _stale_commands(ck, api, rid, unit_after, args)
+
+
+async def _stale_commands(ck: Checker, api: Api, rid: str, freed_unit: dict | None, args: argparse.Namespace) -> None:
+    """Commands sent to a request that is already handed over must not change anything.
+
+    A phone with an old screen can send these. The interesting case is a pickup after the
+    freed ambulance has been given to a new patient: the old request must not move.
+    """
+    r = await api.post(f"/requests/{rid}/pickup")
+    ck.error("POST pickup on a handed-over request", r, 409, "conflict", inferred=True)
+    r = await api.post(f"/requests/{rid}/dispatch", {"hospital_id": "aiims"})
+    ck.error("POST dispatch on a handed-over request", r, 409, "conflict", inferred=True)
+    if freed_unit is None:
+        return
+
+    # Give the freed unit to a new patient standing right next to it, and wait until it is there.
+    created = await api.post("/requests", {"patient_name": "Stale pickup", "age": 30, "condition": "other",
+                                           "severity": "serious", "notes": "conformance stale pickup",
+                                           "lat": freed_unit["lat"], "lng": freed_unit["lng"]})
+    if created.status != 201 or not isinstance(created.body, dict) or "id" not in created.body:
+        ck.skip("stale pickup after the ambulance moved on", "could not create the second request")
+        return
+    new_id = created.body["id"]
+    matches = (await api.get(f"/requests/{new_id}/matches")).body
+    top = next((x for x in matches if isinstance(x, dict) and x.get("suitable")), None) if isinstance(matches, list) else None
+    if top is None:
+        ck.skip("stale pickup after the ambulance moved on", "no suitable hospital for the second request")
+        return
+    d = await api.post(f"/requests/{new_id}/dispatch", {"hospital_id": top["hospital_id"]})
+    if not d.ok or not isinstance(d.body, dict) or d.body.get("ambulance_id") != freed_unit["id"]:
+        ck.skip("stale pickup after the ambulance moved on", "the freed unit was not the one assigned to the second request")
+        return
+    deadline = time.monotonic() + 30
+    state = None
+    while time.monotonic() < deadline:
+        ambs = (await api.get("/ambulances")).body
+        unit = next((a for a in ambs if a["id"] == freed_unit["id"]), None) if isinstance(ambs, list) else None
+        state = unit["state"] if unit else None
+        if state == "at_scene":
+            break
+        await asyncio.sleep(args.poll_interval)
+    if state != "at_scene":
+        ck.skip("stale pickup after the ambulance moved on", f"the unit was {state}, not at_scene, when we looked")
+    else:
+        r = await api.post(f"/requests/{rid}/pickup")
+        ck.error("POST pickup on a handed-over request while its old ambulance is at another patient",
+                 r, 409, "conflict", inferred=True)
+        old = await api.get(f"/requests/{rid}")
+        ck.check("the handed-over request stays handed_over", old.ok and old.body.get("status") == "handed_over",
+                 _short(old.body))
+        new = await api.get(f"/requests/{new_id}")
+        ck.check("the second request is not moved on by the stale pickup",
+                 new.ok and new.body.get("status") == "dispatched", _short(new.body))
+
+    # Leave the server tidy: finish the second request.
+    deadline = time.monotonic() + args.lifecycle_timeout
+    picked = False
+    while time.monotonic() < deadline:
+        cur = await api.get(f"/requests/{new_id}")
+        if not cur.ok:
+            return
+        if cur.body["status"] == "arrived":
+            await api.post(f"/requests/{new_id}/handover")
+            return
+        if cur.body["status"] == "dispatched" and not picked:
+            p = await api.post(f"/requests/{new_id}/pickup")
+            picked = p.ok
+        await asyncio.sleep(args.poll_interval)
 
 
 def _check_ws_messages(ck: Checker, tap: WsTap, validators: dict[str, Any]) -> None:
@@ -595,6 +673,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--lifecycle-timeout", type=float, default=300.0, help="real seconds allowed for the lifecycle")
     p.add_argument("--poll-interval", type=float, default=0.1, help="seconds between polls during the lifecycle")
     p.add_argument("--skip-inferred", action="store_true", help="skip checks the contract only implies (see README)")
+    p.add_argument("--loose-scores", action="store_true",
+                   help="accept scores within 1e-3 instead of the contract's 1e-6 (for servers that round)")
     p.add_argument("--http-timeout", type=float, default=30.0)
     p.add_argument("-v", "--verbose", action="store_true", help="print passing checks too")
     return p
