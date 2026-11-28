@@ -6,6 +6,8 @@ Read [RULES.md](RULES.md) before doing anything and follow it. In short:
 - `git pull` before starting, `git pull origin main` before pushing. Never force-push.
 - Run `flutter analyze` and `flutter test` before pushing. Both must pass.
 
+Then read [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md). It records every decision made so far, how the app works, what is done and what is still open. Update it in the same pull request whenever a decision or the status changes.
+
 ## Project
 
 Nexus is a Flutter Android app (hackathon prototype) for emergency response and hospital coordination. It runs on **simulated data** around Delhi NCR. The design is in `docs/superpowers/specs/` and the pitch is `docs/Nexus_HD-02_Pitch.pdf`.
