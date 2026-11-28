@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexus.invalid/schemas/ambulance.json",
+  "title": "Ambulance",
+  "description": "docs/API.md, Objects: Ambulance",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "callsign": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lat": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+    },
+    "lng": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+    },
+    "state": {
+      "enum": [
+        "available",
+        "to_scene",
+        "at_scene",
+        "to_hospital",
+        "at_hospital",
+        "busy"
+      ]
+    },
+    "request_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "callsign",
+    "lat",
+    "lng",
+    "state",
+    "request_id"
+  ]
+}

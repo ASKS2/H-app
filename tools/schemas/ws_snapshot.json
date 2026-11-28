@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexus.invalid/schemas/ws_snapshot.json",
+  "title": "WebSocket event: snapshot",
+  "description": "Sent once right after connecting",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "snapshot"
+    },
+    "hospitals": {
+      "type": "array",
+      "items": {
+        "$ref": "hospital.json"
+      }
+    },
+    "ambulances": {
+      "type": "array",
+      "items": {
+        "$ref": "ambulance.json"
+      }
+    },
+    "requests": {
+      "type": "array",
+      "items": {
+        "$ref": "request.json"
+      }
+    },
+    "sim": {
+      "$ref": "sim.json"
+    }
+  },
+  "required": [
+    "type",
+    "hospitals",
+    "ambulances",
+    "requests",
+    "sim"
+  ]
+}

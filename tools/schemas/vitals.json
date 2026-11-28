@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexus.invalid/schemas/vitals.json",
+  "title": "Vitals",
+  "description": "docs/API.md, Objects: Vitals. Numeric fields are nullable. Ranges come from the SQLite CHECK constraints.",
+  "type": "object",
+  "properties": {
+    "heart_rate": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 300
+    },
+    "systolic": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 300
+    },
+    "diastolic": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 200
+    },
+    "spo2": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "note": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "ISO-8601 UTC timestamp"
+    }
+  },
+  "required": [
+    "heart_rate",
+    "systolic",
+    "diastolic",
+    "spo2",
+    "note",
+    "at"
+  ]
+}

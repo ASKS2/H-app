@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexus.invalid/schemas/hospital_match.json",
+  "title": "HospitalMatch",
+  "description": "docs/API.md, Objects: HospitalMatch",
+  "type": "object",
+  "properties": {
+    "hospital_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "distance_km": {
+      "type": "number",
+      "minimum": 0
+    },
+    "eta_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "eta_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "specialty_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "bed_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "suitable": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "hospital_id",
+    "distance_km",
+    "eta_seconds",
+    "eta_score",
+    "specialty_score",
+    "bed_score",
+    "score",
+    "suitable"
+  ]
+}

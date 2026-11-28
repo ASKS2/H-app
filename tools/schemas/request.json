@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexus.invalid/schemas/request.json",
+  "title": "Request",
+  "description": "docs/API.md, Objects: Request",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^NX-\\d+$"
+    },
+    "patient_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "age": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 130
+    },
+    "condition": {
+      "enum": [
+        "cardiac",
+        "stroke",
+        "trauma",
+        "burns",
+        "breathing",
+        "maternity",
+        "other"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "critical",
+        "serious",
+        "stable"
+      ]
+    },
+    "notes": {
+      "type": "string"
+    },
+    "lat": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+    },
+    "lng": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+    },
+    "status": {
+      "enum": [
+        "requested",
+        "dispatched",
+        "en_route",
+        "arrived",
+        "handed_over"
+      ]
+    },
+    "hospital_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ambulance_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "waiting_for_unit": {
+      "type": "boolean"
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "ISO-8601 UTC timestamp"
+    },
+    "timeline": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "requested",
+          "dispatched",
+          "en_route",
+          "arrived",
+          "handed_over"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+        "description": "ISO-8601 UTC timestamp"
+      },
+      "required": [
+        "requested"
+      ]
+    },
+    "vitals": {
+      "type": "array",
+      "items": {
+        "$ref": "vitals.json"
+      }
+    },
+    "eta_to_patient_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "eta_to_hospital_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    }
+  },
+  "required": [
+    "id",
+    "patient_name",
+    "age",
+    "condition",
+    "severity",
+    "notes",
+    "lat",
+    "lng",
+    "status",
+    "hospital_id",
+    "ambulance_id",
+    "waiting_for_unit",
+    "created_at",
+    "timeline",
+    "vitals",
+    "eta_to_patient_s",
+    "eta_to_hospital_s"
+  ]
+}
