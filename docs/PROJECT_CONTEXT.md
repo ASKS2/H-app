@@ -1,6 +1,6 @@
 # Project context
 
-Everything decided and done so far, so a new teammate or a new Claude Code session can pick up without the original chat. Keep this file current: when a decision or the status changes, update it in the same pull request.
+Everything decided and done so far, so a new teammate or a new Claude Code session can pick up without the original chat. Keep this file current: when a decision or the status changes, update it in the same commit.
 
 Last updated: 2026-11-28
 
@@ -25,9 +25,9 @@ These were chosen with the project owner. Change them only on purpose and update
 | City | **Delhi NCR** | Real hospital names and approximate locations; capacities and specialties are invented. |
 | Map | **OpenStreetMap tiles via `flutter_map`**, with a plain grid fallback | Matches the pitch's "OpenStreetMap routing" line. Needs internet for tiles only; markers and routes still show on the grid without it. No API key or billing. |
 | Look | **IBM Plex Sans and Mono, dark and light themes following the phone**, neutral chrome, colour only for meaning | A redesign applying anti-AI-slop UI rules. See [the UI spec](superpowers/specs/2026-11-28-nexus-ui-redesign-design.md). |
-| Team workflow | **Branches + pull requests; merging your own PR is allowed** (no required approval) | Prevents anyone overwriting anyone. See [`../RULES.md`](../RULES.md). |
+| Team workflow | **Everyone works straight on `main`: no branches, no pull requests.** Pull before you push, never force-push. | The team started with branches and pull requests, then the owner removed them to keep it simple. See [`../RULES.md`](../RULES.md). |
 | Rules scope | **General rules only**, no per-person ownership of screens | Teammates coordinate in chat before touching shared files. |
-| Contract | [`API.md`](API.md) is the single source of truth for the app, the server and the tools | Three codebases depend on it. Change it by pull request and keep all three in step. |
+| Contract | [`API.md`](API.md) is the single source of truth for the app, the server and the tools | Three codebases depend on it. Tell your teammate before changing it and keep all three in step. |
 | License | MIT | Default for a hackathon project; easy to change. |
 
 ## How the app works
@@ -62,9 +62,9 @@ assets/fonts/    IBM Plex (SIL Open Font License)
 test/            geo, matching, store (simulation) and full-flow widget tests
 tool/            screenshots_test.dart renders the screens to PNG for design review
 docs/API.md      the contract between app, server and tools
-server/          Rust server (migrations/0001_init.sql is on main; the crate is in progress)
-shared/          test vectors shared by the Dart app and the Rust server (in progress)
-tools/           Python tools (in progress)
+server/          Rust server (axum + SQLite): simulation, REST and WebSocket API, persistence
+shared/          test vectors (geo and matching) generated from the server; the Dart app does not load them yet
+tools/           Python tools: loadsim.py, check_contract.py, matching_report.py, mock_server.py (test double)
 ```
 
 Tests avoid the network: build the store with `NexusStore(useMapTiles: false, autoStart: false)` and advance time with `store.tick(seconds)`.
@@ -83,25 +83,30 @@ Tests avoid the network: build the store with `NexusStore(useMapTiles: false, au
 10. The owner asked for a better-looking UI and for Rust, SQL, Python and TypeScript to be used. Read four anti-AI-slop UI skills as a checklist (none installed), agreed a design direction, then redesigned the whole UI (PR #3, merged). Rendering the screens to PNG and reviewing them found six visual bugs, all fixed.
 11. Agreed the architecture: Rust server plus Python tools. Wrote the API contract and the SQLite schema first so the pieces can be built in parallel (PR #2, merged).
 12. Started two parallel Claude Code sessions in separate git worktrees on the owner's PC: the Rust server (`yash/rust-server`) and the Python tools (`yash/python-tools`). A PC interruption stopped both early and wiped two git files (`.git/HEAD` and one branch ref were filled with zero bytes). Both were restored by hand from the reflog, `git fsck` is clean, and both sessions were restarted.
-13. CI failed on every PR and on `main`: `subosito/flutter-action` with `channel: stable` resolved to Flutter 3.50.1, which deprecates `package:flutter/material.dart`, and `flutter analyze` fails on the 16 info-level issues. The code is clean on 3.44.4. PR #4 pins CI to 3.44.4.
+13. CI failed on every PR and on `main`: `subosito/flutter-action` with `channel: stable` resolved to Flutter 3.50.1, which deprecates `package:flutter/material.dart`, and `flutter analyze` fails on the 16 info-level issues. The code is clean on 3.44.4. PR #4 pinned CI to 3.44.4 (merged) and CI on `main` then went green.
+14. The two sessions built the Rust server (PR #5) and the Python tools (PR #6). A code review of both found two important server bugs: a stale `pickup` on a handed-over request could push it back to `en_route` and send another patient's ambulance to the wrong hospital, and after a lagging WebSocket client resynced it received stale frames after the fresh snapshot. The pickup bug is fixed (with a test, and a new check in `check_contract.py`). The stale-frames bug is not fixed.
+15. The tools review fixes: tools record bad responses as failures instead of crashing, CI gained a `real-server` job that runs `check_contract.py` against the real server, scores are checked to 1e-6, and `loadsim.py` says its trip times are approximate. `check_contract.py` passes all 164 checks against the real server locally, and the load simulator completed 12 of 12 emergencies on it.
+16. The owner removed the branch and pull request rules: everyone now works straight on `main`. Merged branches and worktrees were deleted.
 
 ## Status
 
-- **On `main`:** the Flutter app (simulation, scoring, all three roles, redesigned UI, 32 passing tests, clean analysis on Flutter 3.44.4), the API contract and SQLite schema, the team rules.
-- **In progress:** PR #4 (CI pin). The Rust server and the Python tools, each in its own session and branch. None of their code is on `main` yet.
-- **Not done:** connecting the app to the server (with the built-in simulation as an offline fallback), shared Dart/Rust test vectors checked on both sides, an APK build, a run on an emulator or a real phone.
-- **Not verified:** CI has not passed yet (see history item 13). The UI was reviewed from rendered PNGs with the grid map; real OpenStreetMap tiles in dark mode, large font sizes and screen-reader order have not been checked on a device.
+- **On `main`:** the Flutter app (simulation, scoring, all three roles, redesigned UI, 32 passing tests, clean analysis on Flutter 3.44.4), the API contract and SQLite schema, the Rust server (60+ tests), the Python tools (61 tests), CI for all three, the team rules.
+- **Not done:** connecting the app to the server (with the built-in simulation as an offline fallback), the Dart app loading the shared test vectors, an APK build, a run on an emulator or a real phone.
+- **Known server issues, not fixed:** the WebSocket lag resync sends stale buffered frames after the snapshot; JSON bodies are accepted whatever the `Content-Type`; the Rust CI toolchain is not pinned; vitals are accepted after handover; a mistyped `PORT` is silently ignored; SQLite writes happen under the global lock. All are minor except the first.
+- **Not verified:** the new `real-server` CI job has only been run locally, not yet on GitHub. The UI was reviewed from rendered PNGs with the grid map; real OpenStreetMap tiles in dark mode, large font sizes and screen-reader order have not been checked on a device.
 
 ## Open items
 
 - **Accept Android SDK licences** on each dev PC before building: `flutter doctor --android-licenses`. This means agreeing to Google's terms, so it has to be done by a person.
 - **Build and run:** `flutter build apk --release`, then install on a phone or emulator and walk through the 5-step demo.
-- **Turn on branch protection for `main`** (require a pull request, block force-pushes; no required approvals). Needs admin rights on `ASKS2/H-app`. The owner asked `ASKS2` to grant them; not confirmed.
+- **Block force-pushes to `main`** on GitHub (branch protection with no pull request requirement) so nobody can erase a teammate's commits by accident. Needs admin rights on `ASKS2/H-app`; not confirmed.
 - **Delete the duplicate private repo** `yash-dhanda/nexus`.
-- **Merge PR #4**, then confirm CI is green. Later, migrate to Flutter 3.50 and `material_ui` as its own change and bump the pinned version in `ci.yml`.
+- **Confirm the `real-server` CI job passes on GitHub.** Later, migrate to Flutter 3.50 and `material_ui` as its own change and bump the pinned version in `ci.yml`.
+- **Fix the WebSocket lag resync** in `server/src/api.rs` (resubscribe together with the snapshot) and pin the Rust toolchain in `.github/workflows/server.yml`.
+- **The matching report leaves probe requests on the server.** Add a stateless matches query (for example `GET /matches?condition=&lat=&lng=`) to `docs/API.md` and the server so `matching_report.py` can stop creating requests.
 - **Connect the app to the server:** add a repository layer with two implementations (server over REST and WebSocket, and the existing local simulation as fallback). Share test vectors in `shared/test-vectors/` so Dart and Rust give the same rankings.
 - Line endings: files are committed from Windows and git warns about LF/CRLF. Consider adding a `.gitattributes` so teammates on other systems do not see noisy diffs.
-- After any PC crash or interruption, check that `git status` works in each worktree. Two git files were once zeroed (see history item 12).
+- After any PC crash or interruption, check that `git status` works. Two git files were once zeroed (see history item 12).
 - Hospital coordinates are approximate. Capacities, specialties and bed counts are invented.
 
 ## Known limitations
