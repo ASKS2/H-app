@@ -1,0 +1,29 @@
+[package]
+name = "nexus-server"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Nexus emergency-response simulation server (axum + SQLite)"
+
+[lib]
+name = "nexus_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "nexus-server"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "signal", "sync"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+rand = "0.8"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+tokio-tungstenite = "0.26"
+futures-util = "0.3"
