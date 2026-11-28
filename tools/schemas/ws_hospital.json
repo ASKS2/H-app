@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexus.invalid/schemas/ws_hospital.json",
+  "title": "WebSocket event: hospital",
+  "description": "Beds changed",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "hospital"
+    },
+    "hospital": {
+      "$ref": "hospital.json"
+    }
+  },
+  "required": [
+    "type",
+    "hospital"
+  ]
+}

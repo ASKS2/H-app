@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexus.invalid/schemas/sim.json",
+  "title": "Sim",
+  "description": "GET/PUT /sim",
+  "type": "object",
+  "properties": {
+    "speed": {
+      "enum": [
+        1,
+        5,
+        20
+      ]
+    }
+  },
+  "required": [
+    "speed"
+  ]
+}

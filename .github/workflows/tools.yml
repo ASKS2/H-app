@@ -1,0 +1,67 @@
+name: Python tools
+
+on:
+  pull_request:
+    paths:
+      - "tools/**"
+      - "server/**"
+      - "docs/API.md"
+      - ".github/workflows/tools.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/**"
+      - "server/**"
+      - "docs/API.md"
+      - ".github/workflows/tools.yml"
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      # Runs every tool against tools/mock_server.py (a test double); no real server needed.
+      - run: pytest
+
+  # The same conformance checker, against the real Rust server. The mock above is a copy of the
+  # contract, so only this job notices when the real server and the contract drift apart.
+  real-server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - run: pip install -r tools/requirements.txt
+      - run: cargo build --manifest-path server/Cargo.toml
+      - name: Start the server and run check_contract.py
+        shell: bash
+        env:
+          PORT: "8080"
+          NEXUS_DB: ${{ runner.temp }}/nexus-ci.db
+        run: |
+          ./server/target/debug/nexus-server > "$RUNNER_TEMP/server.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for _ in $(seq 1 50); do
+            curl -fsS http://localhost:8080/health >/dev/null 2>&1 && break
+            sleep 0.2
+          done
+          curl -fsS http://localhost:8080/health
+          python tools/check_contract.py --base-url http://localhost:8080 --lifecycle-timeout 400 || {
+            echo "--- server log"; cat "$RUNNER_TEMP/server.log"; exit 1; }

@@ -473,7 +473,13 @@ impl World {
             .ambulance_id
             .as_deref()
             .and_then(|id| self.ambulance_idx(id));
-        let Some(ai) = unit.filter(|&ai| self.ambulances[ai].state == AmbState::AtScene) else {
+        // The unit must be at the patient AND still on this request. A handed-over request keeps
+        // its `ambulance_id`, and that unit may by now be at another patient.
+        let req_id = self.requests[ri].id.as_str();
+        let Some(ai) = unit.filter(|&ai| {
+            self.ambulances[ai].state == AmbState::AtScene
+                && self.ambulances[ai].request_id.as_deref() == Some(req_id)
+        }) else {
             return Err(ApiError::conflict(
                 "pickup needs the ambulance to be at the patient",
             ));
@@ -1034,6 +1040,46 @@ mod tests {
         run_until(&mut w, 2.0, |w| w.ambulances[ai].state == AmbState::AtScene);
         assert_eq!(w.pickup(&id).unwrap().status, Status::EnRoute);
         assert_eq!(w.pickup(&id).unwrap_err().code, "conflict");
+    }
+
+    #[test]
+    fn a_stale_pickup_on_a_handed_over_request_changes_nothing() {
+        let mut w = world();
+        let a = new_request(&mut w, Severity::Critical, Condition::Cardiac);
+        let hid = best_hospital(&w, &a);
+        w.dispatch(&a, &hid).unwrap();
+        run_until(&mut w, 2.0, |w| status(w, &a) == Status::EnRoute);
+        run_until(&mut w, 2.0, |w| status(w, &a) == Status::Arrived);
+        let unit_id = w.request(&a).unwrap().ambulance_id.unwrap();
+        let ai = w.ambulance_idx(&unit_id).unwrap();
+        w.handover(&a).unwrap();
+
+        // The freed unit is sent to a new patient standing right where it is, and gets there.
+        let pos = w.ambulances[ai].pos;
+        let b = w
+            .create_request(NewRequest {
+                patient_name: Some("B".into()),
+                age: None,
+                condition: Condition::Other,
+                severity: Severity::Critical,
+                notes: None,
+                lat: pos.lat,
+                lng: pos.lng,
+            })
+            .unwrap()
+            .id;
+        w.dispatch(&b, &hid).unwrap();
+        assert_eq!(
+            w.request(&b).unwrap().ambulance_id.as_deref(),
+            Some(unit_id.as_str())
+        );
+        run_until(&mut w, 0.5, |w| w.ambulances[ai].state == AmbState::AtScene);
+
+        // A late pickup for A must be refused and must not touch A, B or the unit.
+        assert_eq!(w.pickup(&a).unwrap_err().code, "conflict");
+        assert_eq!(status(&w, &a), Status::HandedOver);
+        assert_eq!(status(&w, &b), Status::Dispatched);
+        assert_eq!(w.ambulances[ai].state, AmbState::AtScene);
     }
 
     #[test]

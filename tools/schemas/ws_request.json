@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexus.invalid/schemas/ws_request.json",
+  "title": "WebSocket event: request",
+  "description": "A request changed",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "request"
+    },
+    "request": {
+      "$ref": "request.json"
+    }
+  },
+  "required": [
+    "type",
+    "request"
+  ]
+}

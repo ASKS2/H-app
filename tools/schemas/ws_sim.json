@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexus.invalid/schemas/ws_sim.json",
+  "title": "WebSocket event: sim",
+  "description": "Speed changed",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "sim"
+    },
+    "speed": {
+      "enum": [
+        1,
+        5,
+        20
+      ]
+    }
+  },
+  "required": [
+    "type",
+    "speed"
+  ]
+}

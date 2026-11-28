@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexus.invalid/schemas/ws_ambulances.json",
+  "title": "WebSocket event: ambulances",
+  "description": "Units whose position or state changed",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "ambulances"
+    },
+    "ambulances": {
+      "type": "array",
+      "items": {
+        "$ref": "ambulance.json"
+      }
+    }
+  },
+  "required": [
+    "type",
+    "ambulances"
+  ]
+}
