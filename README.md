@@ -1,0 +1,82 @@
+# Nexus
+
+**Smart Emergency Response & Hospital Coordination**
+*Right hospital. Right ambulance. Right now.*
+
+Nexus is an Android app that coordinates an emergency end to end, from the first request to the hospital handoff. It was designed for the HD-02 hackathon; the pitch deck is in [`docs/Nexus_HD-02_Pitch.pdf`](docs/Nexus_HD-02_Pitch.pdf).
+
+> **Status:** design phase. The app is not built yet. Everything below describes what is being built.
+
+## The problem
+
+Minutes are lost before care begins:
+
+1. **Hospital search is guesswork.** Families and crews call around to find a hospital with the right specialty and free capacity.
+2. **Ambulance data is siloed.** Unit availability and location sit in separate systems, so dispatch relies on phone calls.
+3. **Handoffs happen late.** Hospitals often learn a patient's condition only on arrival.
+
+## How Nexus works
+
+| Step | What happens |
+|------|--------------|
+| 1. Request | Capture emergency type, severity and live location. |
+| 2. Match | Rank nearby hospitals by capacity, specialty and ETA. |
+| 3. Dispatch | Assign the nearest available ambulance. |
+| 4. Handoff | Share the patient brief with the hospital and track status live. |
+
+Status flow: `Requested -> Dispatched -> En route -> Arrived -> Handed over`.
+
+## Planned features
+
+- **Emergency request:** form with condition, severity and GPS location.
+- **Hospital selection:** scored by distance, free beds, specialty and ETA.
+- **Ambulance status:** live status of nearby units (simulated).
+- **Travel estimates:** ETA to the patient and to the chosen hospital.
+- **Information sharing:** crew and hospital see the same patient brief.
+- **Status tracking:** the five-step status flow above.
+
+## Three roles, one app
+
+A role picker switches between the three views, so the full demo runs on a single device:
+
+- **Citizen:** reports the emergency, reviews matches, tracks the ambulance.
+- **Ambulance crew:** sees the job and patient brief, advances the status, adds vitals.
+- **Hospital:** sees incoming patients and ETAs, adjusts free beds, marks handover.
+
+## Tech
+
+- Flutter (Android first)
+- OpenStreetMap tiles via `flutter_map`
+- In-memory simulation engine (ambulances, hospital beds, ETA), with a 1x / 5x / 20x speed control for demos
+- Simulated Delhi NCR hospitals and ambulances. **All data is simulated.** Production would swap in live hospital and ambulance feeds.
+
+The full design is in [`docs/superpowers/specs/`](docs/superpowers/specs/).
+
+## Demo flow
+
+1. Report emergency
+2. Review matches
+3. Dispatch unit
+4. Share patient brief
+5. Track to handover
+
+## Getting started
+
+Requires Flutter 3.44+ and the Android SDK.
+
+```powershell
+flutter doctor --android-licenses   # one time
+flutter pub get
+flutter run                         # on an emulator or connected phone
+flutter build apk --release         # builds build/app/outputs/flutter-apk/app-release.apk
+```
+
+These commands will work once the Flutter project is scaffolded.
+
+## Disclaimer
+
+Nexus is a hackathon prototype running on simulated data. It is **not** a medical device and must not be used for real emergencies. In a real emergency, call your local emergency number.
+
+## License
+
+[MIT](LICENSE)
