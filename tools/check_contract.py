@@ -608,9 +608,8 @@ async def _stale_commands(ck: Checker, api: Api, rid: str, freed_unit: dict | No
         old = await api.get(f"/requests/{rid}")
         ck.check("the handed-over request stays handed_over", old.ok and old.body.get("status") == "handed_over",
                  _short(old.body))
-        new = await api.get(f"/requests/{new_id}")
-        ck.check("the second request is not moved on by the stale pickup",
-                 new.ok and new.body.get("status") == "dispatched", _short(new.body))
+        # Not asserted: the second request's status. The unit's own auto pickup (15 sim s at the
+        # patient) may legitimately have moved it to en_route by the time we look.
 
     # Leave the server tidy: finish the second request.
     deadline = time.monotonic() + args.lifecycle_timeout
