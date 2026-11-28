@@ -6,7 +6,7 @@ Read [RULES.md](RULES.md) before doing anything and follow it. In short:
 - `git pull` before starting and again before pushing. Never force-push.
 - Run the checks for what you touched before pushing: `flutter analyze` and `flutter test` (app), `cargo fmt`, `cargo clippy` and `cargo test` (`server/`), `pytest` (`tools/`).
 
-Then read [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md). It records every decision made so far, how the app works, what is done and what is still open. Update it in the same commit whenever a decision or the status changes.
+Then read [README.md](README.md). It is the single place for everything: every decision made so far, how the app, server and tools work, how to run them, what is done and what is still open. Update it in the same commit whenever a decision or the status changes.
 
 ## UI rules
 

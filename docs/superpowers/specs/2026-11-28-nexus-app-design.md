@@ -2,7 +2,7 @@
 
 Date: 2026-11-28
 Source: `docs/Nexus_HD-02_Pitch.pdf`
-Status: approved and implemented. See [../../PROJECT_CONTEXT.md](../../PROJECT_CONTEXT.md) for the current state.
+Status: approved and implemented. See the [README](../../../README.md) for the current state.
 
 ## Goal
 

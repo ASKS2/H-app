@@ -9,7 +9,7 @@ Everyone works straight on `main`. No branches, no pull requests, no approvals. 
 3. **Check it works, then push.** Run what you touched: `flutter analyze` and `flutter test` for the app, `cargo fmt`, `cargo clippy` and `cargo test` in `server/`, `pytest` in `tools/`. Push small and often.
 4. **No secrets** in the repo: keys, tokens, passwords, keystores, `.env` files. They are already in `.gitignore`.
 5. **Tell your teammate** before editing the same file at the same time, especially the shared ones: `docs/API.md`, `lib/models/`, `lib/state/`, `lib/services/`, `server/src/world.rs`.
-6. **Update `docs/PROJECT_CONTEXT.md`** when a decision or the status changes.
+6. **Update `README.md`** when a decision or the status changes. It holds the decisions, status and open items.
 
 ## Every work session
 
