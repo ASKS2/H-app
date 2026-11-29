@@ -1,4 +1,4 @@
-# Nexus
+# ResQ app 
 
 **Smart Emergency Response & Hospital Coordination**
 *Right hospital. Right ambulance. Right now.*
